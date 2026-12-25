@@ -168,6 +168,10 @@
 	--darkened-backdrop-filter: grayscale(1) brightness(0.3);
 	--regular-backdrop-filter: none;
 	--window-diagonal-size: 400px;
+	/*Sizes that can be changed in the Settings page (as well as --ui-scale, below)*/
+	--text-scale: 1;
+	--preview-scale: 1;
+	--picker-scale: 1;
 }
 /*Main Site Elements*/
 .background {
@@ -244,38 +248,38 @@ img {
 	font-family: belerenbsc;
 }
 h1.title {
-	font-size: 4rem;
+	font-size: calc(4rem * var(--text-scale));
 }
 .shadow {
 	text-shadow: 0.2rem 0.2rem 0.5rem black;
 }
 h1 {
-	font-size: 3rem;
+	font-size: calc(3rem * var(--text-scale));
 	font-family: Montserrat-SemiBold, Helvetica, Tahoma, Verdana, Geneva, sans-serif;
 	overflow-wrap: break-word;
 }
 h2 {
-	font-size: 2.5rem;
+	font-size: calc(2.5rem * var(--text-scale));
 	font-family: Montserrat-Medium, Helvetica, Tahoma, Verdana, Geneva, sans-serif;
 	overflow-wrap: break-word;
 }
 h3 {
-	font-size: 2rem;
+	font-size: calc(2rem * var(--text-scale));
 	font-family: Montserrat-Medium, Helvetica, Tahoma, Verdana, Geneva, sans-serif;
 	overflow-wrap: break-word;
 }
 h4 {
-	font-size: 1.5rem;
+	font-size: calc(1.5rem * var(--text-scale));
 	font-family: Montserrat-Medium, Helvetica, Tahoma, Verdana, Geneva, sans-serif;
 	overflow-wrap: break-word;
 }
 h5 {
-	font-size: 1.25rem;
+	font-size: calc(1.25rem * var(--text-scale));
 	font-family: Montserrat-Medium, Helvetica, Tahoma, Verdana, Geneva, sans-serif;
 	overflow-wrap: break-word;
 }
 p {
-	font-size: 1rem;
+	font-size: calc(1rem * var(--text-scale));
 	font-family: Montserrat-Medium, Helvetica, Tahoma, Verdana, Geneva, sans-serif;
 	overflow-wrap: break-word;
 }
@@ -469,7 +473,7 @@ a.underline {
 	width: 100%;
 	background: var(--input-background);
 	color: inherit;
-	font-size: 1.25rem;
+	font-size: calc(1.25rem * var(--text-scale));
 	font-family: Montserrat-Medium, Helvetica, Tahoma, Verdana, Geneva, sans-serif;
 	font-weight: 100;
 	border-width: 0.25rem 0 0 0;
@@ -698,7 +702,7 @@ textarea.input {
 .creator-canvas {
 	/*Fit the whole card on screen: viewport height minus the page header (~9rem) and grid padding (2rem)*/
 	max-width: 100%;
-	max-height: max(320px, calc(100vh - 11rem));
+	max-height: max(320px, calc((100vh - 11rem) * var(--preview-scale)));
 	width: auto;
 	height: auto;
 	/*backdrop-filter: hue-rotate(80deg);*/
@@ -800,10 +804,10 @@ textarea.input {
 	height: 20rem;
 	overflow-y: scroll;
 	overflow-x: hidden;
-	grid-auto-rows: 6.5rem;
+	grid-auto-rows: calc(6rem * var(--picker-scale) + 0.5rem);
 }
 .frame-picker {
-	grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr));
+	grid-template-columns: repeat(auto-fit, minmax(calc(6rem * var(--picker-scale)), 1fr));
 	justify-items: left;
 	align-items: left;
 }
@@ -814,7 +818,7 @@ textarea.input {
 	cursor: pointer;
 	background: var(--input-background);
 	width: 100%;
-	height: 6rem;
+	height: calc(6rem * var(--picker-scale));
 	padding: 0.25rem 0;
 	text-align: center;
 	-webkit-user-select: none;
@@ -839,14 +843,14 @@ textarea.input {
 }
 .mask-option {
 	display: grid;
-	grid-template-columns: 6rem auto;
+	grid-template-columns: calc(6rem * var(--picker-scale)) auto;
 	text-align: left;
 	grid-gap: 0.5rem;
 	align-items: center;
-	height: 6rem;
+	height: calc(6rem * var(--picker-scale));
 }
 .mask-option > img {
-	max-height: 6rem;
+	max-height: calc(6rem * var(--picker-scale));
 }
 /*Frame Elements*/
 .frame-element {
@@ -936,6 +940,70 @@ textarea.input {
 }
 .download:hover {
 	text-decoration: underline;
+}
+/*Settings Page only*/
+.settings-page {
+	max-width: 90rem;
+	margin: 0 auto;
+	padding: 1rem;
+}
+.settings-slider {
+	display: grid;
+	grid-template-columns: 1fr 5rem 8rem;
+	grid-gap: 0.5rem;
+	align-items: center;
+}
+.settings-preview {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	grid-gap: 1rem;
+	align-items: start;
+}
+@media only screen and (min-width: 750px) {
+	.settings-preview {
+		grid-template-columns: 9rem minmax(0, 1fr);
+	}
+}
+.settings-preview-image {
+	display: grid;
+	place-items: center;
+	height: 9rem;
+	background: #888; /*Set symbols are often black or white, so keep this in between*/
+}
+.settings-preview-image > img {
+	max-width: 8rem;
+	max-height: 8rem;
+}
+.settings-frame-preview {
+	display: grid;
+	place-items: center;
+	min-height: 9rem;
+	background: #888;
+}
+.settings-frame-preview > canvas {
+	max-width: 100%;
+	max-height: 80vh;
+}
+@media only screen and (min-width: 750px) {
+	.settings-preview.settings-preview-large {
+		grid-template-columns: 24rem minmax(0, 1fr);
+	}
+}
+.settings-layer {
+	display: grid;
+	grid-template-columns: 4rem minmax(0, 1fr) 3rem 3rem 3rem;
+	grid-gap: 0.5rem;
+	padding: 0.25rem;
+	align-items: center;
+	background: var(--input-background);
+}
+.settings-layer > img {
+	width: 4rem;
+	height: 4rem;
+	object-fit: contain;
+}
+.settings-warning {
+	color: var(--color-selected);
 }
 /*supporters*/
 .supporters {

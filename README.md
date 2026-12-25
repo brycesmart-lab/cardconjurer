@@ -82,6 +82,17 @@ http://localhost:4242/
 
 Be sure, that you are running Docker Desktop under Windows or Mac before you can run the make command.
 
+## Settings
+
+Open **Settings** from the navigation menu to change:
+
+* **UI** - the size of the interface, text, card preview, and frame thumbnails.
+* **Defaults** - the frame that new cards start with, and the set symbol, position, and scale to use for each rarity.
+
+You can also save these from the Card Creator: "Save as Default Frame" is in the Frame tab, and "Save as Default Set Symbol" is in the Set Symbol tab.
+
+Settings are saved in your browser, like your saved cards. For developers: settings are defined in `js/settings.js`, and their controls are in `js/settingsPage.js`.
+
 ## Using Local Images
 
 If you're saving a lot of cards custom images you might hit the data limit for uploaded images (about 2MB).

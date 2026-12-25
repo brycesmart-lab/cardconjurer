@@ -119,6 +119,30 @@ function bindInputs(query1, query2, checkbox = false) {
 	}
 }
 
+//Keep the Card Creator alive while other pages are open
+//Its scripts can only run once, and this way the card in progress is still there when the user comes back
+document.addEventListener('htmx:beforeSwap', function(event) {
+	const content = event.detail.target;
+	if (content.id != 'content' || !event.detail.shouldSwap || !content.querySelector('#creator-menu-sections')) {return;}
+	const parked = document.createElement('div');
+	parked.id = 'parked-creator';
+	parked.classList.add('hidden');
+	parked.append(...content.childNodes);
+	document.body.appendChild(parked);
+});
+document.addEventListener('htmx:beforeRequest', function(event) {
+	const content = event.detail.target;
+	if (content.id != 'content' || !/^\/?creator(\/|$)/.test(event.detail.requestConfig.path)) {return;}
+	const parked = document.querySelector('#parked-creator');
+	if (parked) {
+		content.replaceChildren(...parked.childNodes);
+		parked.remove();
+	}
+	if (content.querySelector('#creator-menu-sections')) {
+		event.preventDefault(); //it's already loaded
+	}
+});
+
 document.addEventListener('DOMContentLoaded', function() {
 	document.body.dispatchEvent(new Event('doCreate'));
 })

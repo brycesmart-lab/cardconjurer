@@ -312,12 +312,6 @@ function dragOver(event, drag=true) {
 		}
 	}
 }
-//Set Symbols
-const setSymbolAliases = new Map([
-	["anb", "ana"],
-	["tsb", "tsp"],
-	["pmei", "sld"],
-]);
 //Mana Symbols
 const mana = new Map();
 // var manaSymbols = [];
@@ -465,9 +459,87 @@ function loadFramePacks(framePackOptions = []) {
 		}
 		document.querySelector('#selectFramePack').appendChild(framePackOption);
 	});
-	loadScript("/js/frames/pack" + document.querySelector('#selectFramePack').value + ".js");
+	if (startingFrame) {
+		//a new card is being set up, so open its pack rather than the first one in the group
+		const frame = startingFrame;
+		startingFrame = null;
+		document.querySelector('#selectFramePack').value = frame.pack;
+		loadScript('/js/frames/pack' + frame.pack + '.js', () => finishStartingFrame(frame), () => startingFrameFailed(frame));
+	} else {
+		loadScript("/js/frames/pack" + document.querySelector('#selectFramePack').value + ".js");
+	}
+}
+//DEFAULT FRAME
+var startingFrame = null; //the default frame, while it's waiting for its group to load
+var availableFramePack = null; //the pack that availableFrames came from
+function loadStartingFrame(frame) {
+	startingFrame = frame;
+	document.querySelector('#selectFrameGroup').value = frame.group;
+	loadScript('/js/frames/group' + frame.group + '.js', null, () => startingFrameFailed(frame));
+}
+function startingFrameFailed(frame) {
+	const standard = Settings.definitions['defaults.frame'].default;
+	if (frame.pack == standard.pack && frame.group == standard.group) {
+		notify('The standard frame failed to load. Please reload your page.');
+		return;
+	}
+	notify('Your default frame (' + frame.pack + ') could not be loaded, so the standard frame was used instead. You can choose another one in the Settings menu.', 10);
+	loadStartingFrame(standard);
+}
+async function finishStartingFrame(frame) {
+	if (card.framePack != frame.pack && card.marginPack != frame.pack) {
+		document.querySelector('#loadFrameVersion').click();
+	}
+	//the frame version finishes loading asynchronously, and everything below relies on it
+	await new Promise(resolve => setTimeout(resolve));
+	if (frame.marginPack) {
+		//margins extend the version that was just loaded
+		loadStartingFrame({...frame, group:'Margin', pack:frame.marginPack, marginPack:null});
+		return;
+	}
+	card.frames = JSON.parse(JSON.stringify(frame.layers));
+	card.frames.slice().reverse().forEach(item => addFrame([], item));
+	collectorRarityEdited();
+}
+//Remembers which pack the card's version came from. Margins are added to a version rather than replacing it
+function frameVersionLoaded() {
+	if (document.querySelector('#loadFrameVersion').onclick === window.loadMarginVersion) {
+		card.marginPack = availableFramePack;
+	} else {
+		card.framePack = availableFramePack;
+		card.marginPack = null;
+	}
+}
+async function saveDefaultFrame() {
+	if (!card.framePack) {
+		notify('Please load a frame version first, so that Card Conjurer knows which frame style to save.', 5);
+		return;
+	}
+	const pack = card.framePack;
+	const layers = document.querySelector('#default-frame-layers').checked ? framesWithoutImages(card.frames) : [];
+	const group = await FrameCatalog.groupOf(pack) || Settings.definitions['defaults.frame'].default.group;
+	if (Settings.set('defaults.frame', {group:group, pack:pack, marginPack:card.marginPack || null, layers:layers})) {
+		const name = (await FrameCatalog.packs(group)).find(item => item.value == pack)?.name || pack;
+		notify('New cards will now start with "' + name + '"' + (layers.length ? ' and ' + layers.length + ' frame image' + (layers.length == 1 ? '' : 's') : '') + '.', 5);
+	}
+}
+function framesWithoutImages(frames) {
+	const copy = JSON.parse(JSON.stringify(frames));
+	copy.forEach(frame => {
+		delete frame.image;
+		frame.masks.forEach(mask => delete mask.image);
+	});
+	return copy;
+}
+function newCard() {
+	if (confirm('Start a new card? Any changes to the current card that you haven\'t saved will be lost.')) {
+		//the site opens on a fresh card, using the default frame
+		window.location.reload();
+	}
 }
 function loadFramePack(frameOptions = availableFrames) {
+	const packScript = document.currentScript?.src.match(/\/js\/frames\/pack(.+)\.js/);
+	if (packScript) {availableFramePack = decodeURIComponent(packScript[1]);}
 	resetDoubleClick();
 	document.querySelector('#frame-picker').innerHTML = null;
 	frameOptions.forEach(item => {
@@ -4256,7 +4328,10 @@ function artStopDrag(e) {
 	}
 }
 //SET SYMBOL TAB
-function uploadSetSymbol(imageSource, otherParams) {
+var activeDefaultSetSymbol = null; //the default from the Settings page that's currently on the card, if any
+var lastDefaultRarity = null;
+function uploadSetSymbol(imageSource, otherParams, defaultSymbol = null) {
+	activeDefaultSetSymbol = defaultSymbol;
 	setSymbol.src = imageSource;
 	if (otherParams && otherParams == 'resetSetSymbol') {
 		setSymbol.onload = function() {
@@ -4288,6 +4363,7 @@ function resetSetSymbol() {
 	} else {
 		setSymbolZoom = (scaleHeight(card.setSymbolBounds.height) / setSymbol.height * 100).toFixed(1);
 	}
+	setSymbolZoom = activeDefaultSetSymbol?.zoom ?? setSymbolZoom;
 	document.querySelector('#setSymbol-zoom').value = setSymbolZoom;
 	if (card.setSymbolBounds.horizontal == 'center') {
 		document.querySelector('#setSymbol-x').value = Math.round(scaleX(card.setSymbolBounds.x) - (setSymbol.width * setSymbolZoom / 100) / 2 - scaleWidth(card.marginX));
@@ -4299,32 +4375,56 @@ function resetSetSymbol() {
 	} else if (card.setSymbolBounds.vertical == 'bottom') {
 		document.querySelector('#setSymbol-y').value = Math.round(scaleY(card.setSymbolBounds.y) - (setSymbol.height * setSymbolZoom / 100) - scaleHeight(card.marginY));
 	}
+	//coordinates chosen in the Settings page take priority over the frame's own
+	document.querySelector('#setSymbol-x').value = activeDefaultSetSymbol?.x ?? document.querySelector('#setSymbol-x').value;
+	document.querySelector('#setSymbol-y').value = activeDefaultSetSymbol?.y ?? document.querySelector('#setSymbol-y').value;
 	setSymbolEdited();
 }
+//Switches to the default symbol for a rarity. Returns false if there isn't one, or if the user asked for a specific symbol on this card
+function applyDefaultSetSymbol(rarity) {
+	const symbol = defaultSetSymbol(rarity);
+	if (!symbol || document.querySelector('#set-symbol-code').value || document.querySelector('#lockSetSymbolURL').checked) {
+		return false;
+	}
+	lastDefaultRarity = rarity;
+	document.querySelector('#set-symbol-rarity').value = rarity.toUpperCase();
+	uploadSetSymbol(symbol.src, 'resetSetSymbol', symbol);
+	return true;
+}
+function collectorRarityEdited() {
+	bottomInfoEdited();
+	const rarity = parseRarity(document.querySelector('#info-rarity').value);
+	//only when the rarity really changes, so that a repositioned symbol isn't moved back
+	if (rarity && rarity != lastDefaultRarity) {
+		applyDefaultSetSymbol(rarity);
+	}
+}
+function saveDefaultSetSymbol() {
+	if (setSymbol.src.includes('/img/blank.png')) {
+		notify('Please choose a set symbol first.', 5);
+		return;
+	}
+	const rarity = document.querySelector('#default-symbol-rarity').value;
+	const symbols = Settings.get('defaults.setSymbols');
+	symbols[rarity] = {
+		src: portableImageURL(setSymbol.src),
+		x: Number(document.querySelector('#setSymbol-x').value),
+		y: Number(document.querySelector('#setSymbol-y').value),
+		zoom: Number(document.querySelector('#setSymbol-zoom').value)
+	};
+	if (Settings.set('defaults.setSymbols', symbols)) {
+		notify('This is now the default set symbol for ' + setSymbolRarities.find(item => item.key == rarity).name + ' cards.', 5);
+	}
+}
 function fetchSetSymbol() {
-	var setCode = document.querySelector('#set-symbol-code').value.toLowerCase() || 'cmd';
+	const rarity = document.querySelector('#set-symbol-rarity').value;
+	//without a specific set code, use the default symbol for this rarity (if there is one)
+	if (applyDefaultSetSymbol(parseRarity(rarity))) {return;}
+	const setCode = document.querySelector('#set-symbol-code').value.toLowerCase() || 'cmd';
 	if (document.querySelector('#lockSetSymbolCode').checked) {
 		localStorage.setItem('lockSetSymbolCode', setCode);
 	}
-	var setRarity = document.querySelector('#set-symbol-rarity').value.toLowerCase().replace('uncommon', 'u').replace('common', 'c').replace('rare', 'r').replace('mythic', 'm') || 'c';
-	if (['sld', 'a22', 'a23', 'j22'].includes(setCode.toLowerCase())) {
-		uploadSetSymbol(fixUri(`/img/setSymbols/custom/${setCode.toLowerCase()}-${setRarity}.png`), 'resetSetSymbol');
-	} else if (['cc', 'logan', 'joe'].includes(setCode.toLowerCase())) {
-		uploadSetSymbol(fixUri(`/img/setSymbols/custom/${setCode.toLowerCase()}-${setRarity}.svg`), 'resetSetSymbol');
-	} else if (document.querySelector("#set-symbol-source").value == 'gatherer') {
-		if (setSymbolAliases.has(setCode.toLowerCase())) setCode = setSymbolAliases.get(setCode.toLowerCase());
-		uploadSetSymbol('http://gatherer.wizards.com/Handlers/Image.ashx?type=symbol&set=' + setCode + '&size=large&rarity=' + setRarity, 'resetSetSymbol');
-	} else if (document.querySelector("#set-symbol-source").value == 'hexproof') {
-		if (setSymbolAliases.has(setCode.toLowerCase())) setCode = setSymbolAliases.get(setCode.toLowerCase());
-		uploadSetSymbol('https://api.hexproof.io/symbols/set/' + setCode + '/' + setRarity, 'resetSetSymbol');
-	} else {
-		var extension = 'svg';
-		if (['moc', 'ltr', 'ltc', 'cmm', 'who', 'scd', 'woe', 'wot', 'woc', 'lci', 'lcc', 'mkm', 'mkc', 'otj', 'otc'].includes(setCode.toLowerCase())) {
-			extension = 'png';
-		}
-		if (setSymbolAliases.has(setCode.toLowerCase())) setCode = setSymbolAliases.get(setCode.toLowerCase());
-		uploadSetSymbol(fixUri(`/img/setSymbols/official/${setCode.toLowerCase()}-${setRarity}.` + extension), 'resetSetSymbol');
-	}
+	uploadSetSymbol(fixUri(setSymbolURL(setCode, rarity, document.querySelector('#set-symbol-source').value)), 'resetSetSymbol');
 }
 function lockSetSymbolCode() {
 	var savedValue = '';
@@ -5042,11 +5142,7 @@ function saveCard(saveFromFile) {
 	if (saveFromFile) {
 		cardToSave = saveFromFile.data;
 	} else {
-		cardToSave = JSON.parse(JSON.stringify(card));
-		cardToSave.frames.forEach(frame => {
-			delete frame.image;
-			frame.masks.forEach(mask => delete mask.image);
-		});
+		cardToSave = {...JSON.parse(JSON.stringify(card)), frames:framesWithoutImages(card.frames)};
 	}
 	try {
 		localStorage.setItem(cardKey, JSON.stringify(cardToSave));
@@ -5071,6 +5167,7 @@ async function loadCard(selectedCardKey) {
 		//load values from card into html inputs
 		document.querySelector('#info-number').value = card.infoNumber;
 		document.querySelector('#info-rarity').value = card.infoRarity;
+		lastDefaultRarity = parseRarity(card.infoRarity);
 		document.querySelector('#info-set').value = card.infoSet;
 		document.querySelector('#info-language').value = card.infoLanguage;
 		document.querySelector('#info-note').value = card.infoNote;
@@ -5254,16 +5351,7 @@ function setRoundedCorners(value) {
 }
 //Various loaders
 function imageURL(url, destination, otherParams) {
-	var imageurl = url;
-	// If an image URL does not have HTTP in it, assume it's a local file in the repo local_art directory.
-	if (!url.includes('http')) {
-		imageurl = '/local_art/' + url;
-	} else if (params.get('noproxy') != '') {
-		//CORS PROXY LINKS
-		//Previously: https://cors.bridged.cc/
-		imageurl = 'https://corsproxy.io/?' + encodeURIComponent(url);
-	}
-	destination(imageurl, otherParams);
+	destination(resolveImageURL(url), otherParams);
 }
 async function imageLocal(event, destination, otherParams) {
 	var reader = new FileReader();
@@ -5275,10 +5363,11 @@ async function imageLocal(event, destination, otherParams) {
 	}
 	await reader.readAsDataURL(event.target.files[0]);
 }
-function loadScript(scriptPath) {
+function loadScript(scriptPath, onload = null, onerror = null) {
 	var script = document.createElement('script');
 	script.setAttribute('type', 'text/javascript');
-	script.onerror = function(){notify('A script failed to load, likely due to an update. Please reload your page. Sorry for the inconvenience.');}
+	script.onload = onload;
+	script.onerror = onerror || function(){notify('A script failed to load, likely due to an update. Please reload your page. Sorry for the inconvenience.');}
 	script.setAttribute('src', scriptPath);
 	if (typeof script != 'undefined') {
 		document.querySelectorAll('head')[0].appendChild(script);
@@ -5540,6 +5629,8 @@ bindInputs('#frame-editor-hsl-lightness', '#frame-editor-hsl-lightness-slider');
 bindInputs('#show-guidelines', '#show-guidelines-2', true);
 
 // Load / init whatever
-loadScript('/js/frames/groupStandard-3.js');
+document.querySelector('#loadFrameVersion').addEventListener('click', frameVersionLoaded);
+document.querySelector('#default-symbol-rarity').innerHTML = setSymbolRarities.map(item => `<option value='${item.key}'>${item.name}</option>`).join('');
+loadStartingFrame(Settings.get('defaults.frame'));
 loadAvailableCards();
 initDraggableArt();

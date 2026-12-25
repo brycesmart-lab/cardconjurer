@@ -22,6 +22,12 @@ class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=DIRECTORY, **kwargs)
 
+    def end_headers(self):
+        # Browsers may keep files, but must check for a newer version before using them.
+        # Without this, updates to the site can stay hidden for hours.
+        self.send_header("Cache-Control", "no-cache")
+        super().end_headers()
+
 
 class Server(ThreadingHTTPServer):
     # The creator page requests hundreds of images at once. The default queue of 5

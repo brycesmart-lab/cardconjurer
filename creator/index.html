@@ -144,6 +144,14 @@
 								<input id='autoLoadFrameVersion' type='checkbox' onchange='autoLoadFrameVersion();' checked>
 								<span class='checkmark'></span>
 							</label>
+							<h5 class='input-description margin-bottom margin-top'>Start every new card with this frame style (you can also change this in the Settings menu)</h5>
+							<div class='input-grid'>
+								<button class='input' onclick='saveDefaultFrame();'>Save as Default Frame</button>
+								<label class='checkbox-container input'>Include this card's frame images
+									<input id='default-frame-layers' type='checkbox' checked>
+									<span class='checkmark'></span>
+								</label>
+							</div>
 						</div>
 						<div class='readable-background margin-bottom padding'>
 							<h5 class='margin-bottom padding input-description'>Select a Frame Image and a Mask, then add it to your card</h5>
@@ -397,6 +405,13 @@
 							</div>
 						</div>
 						<div class='readable-background padding margin-bottom'>
+							<h5 class='margin-bottom padding input-description'>Use this symbol, position, and scale by default for every card of a rarity (you can also change this in the Settings menu)</h5>
+							<div class='input-grid'>
+								<select id='default-symbol-rarity' class='input'></select>
+								<button class='input' onclick='saveDefaultSetSymbol();'>Save as Default Set Symbol</button>
+							</div>
+						</div>
+						<div class='readable-background padding margin-bottom'>
 							<h5 class='padding margin-bottom input-description'>Clears the Set Symbol, making it blank</h5>
 							<button class='input margin-bottom' onclick='uploadSetSymbol(blank.src);'>Remove Set Symbol</button>
 						</div>
@@ -566,7 +581,7 @@
 							<h5 class='padding margin-bottom input-description'>Enter the card number, rarity, set code, language, and artist's name</h5>
 							<div class='padding input-grid'>
 								<input id='info-number' type='text' class='input' oninput='bottomInfoEdited();' placeholder='Number' value=''>
-								<input id='info-rarity' type='text' class='input' oninput='bottomInfoEdited();' placeholder='Rarity' value='P'>
+								<input id='info-rarity' type='text' class='input' oninput='collectorRarityEdited();' placeholder='Rarity' value='P'>
 								<input id='info-note' type='text' class='input' oninput='bottomInfoEdited();' placeholder='Note' value=''>
 							</div>
 							<div class='padding input-grid'>
@@ -662,6 +677,8 @@
 							</select>
 						</div>
 						<div class='readable-background margin-bottom padding'>
+							<h5 class='padding margin-bottom input-description'>Start over with your default frame</h5>
+							<button class='input margin-bottom' onclick='newCard();'>New Card</button>
 							<h5 class='padding margin-bottom input-description'>Save your current card</h5>
 							<button class='input margin-bottom' onclick='saveCard();'>Save Card</button>
 							<h5 class='padding margin-bottom input-description'>Load a saved card</h5>
