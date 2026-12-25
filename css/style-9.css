@@ -183,10 +183,16 @@
 	filter: var(--regular-backdrop-filter);
 }
 html {
-	font-size: 12pt;
+	--ui-scale: 1; /*Scales all text, buttons and spacing (everything sized in rem)*/
+	font-size: calc(12pt * var(--ui-scale));
 	overflow-x: hidden;
 	background: #151515;
 	color: var(--font-color);
+}
+@media only screen and (min-width: 750px) {
+	html {
+		--ui-scale: 0.67; /*Compact interface on anything larger than a phone*/
+	}
 }
 body {
     width: 100vw;
@@ -690,8 +696,10 @@ textarea.input {
 	padding: 1rem 0;
 }
 .creator-canvas {
-	max-width: 750px;
-	width: 100vw;
+	/*Fit the whole card on screen: viewport height minus the page header (~9rem) and grid padding (2rem)*/
+	max-width: 100%;
+	max-height: max(320px, calc(100vh - 11rem));
+	width: auto;
 	height: auto;
 	/*backdrop-filter: hue-rotate(80deg);*/
 }
@@ -700,7 +708,7 @@ textarea.input {
 }
 @media only screen and (min-width: 1250px) {
 	.creator-grid {
-		grid-template-columns: 750px auto;
+		grid-template-columns: auto minmax(0, 1fr);
 		padding: 1rem;
 		justify-items: left;
 	}
@@ -708,7 +716,8 @@ textarea.input {
 		width: calc(100% - 2rem);
 	}
 	.creator-canvas {
-		border-radius: 37.5px;
+		max-width: 50vw;
+		border-radius: 5% / 3.57%;
 	}
 }
 /*Creator Menu Tabs*/

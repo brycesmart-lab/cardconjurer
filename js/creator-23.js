@@ -4230,8 +4230,10 @@ function artDrag(e) {
 		} else {
 			const endX = parseInt(e.clientX);
 			const endY = parseInt(e.clientY);
-			var changeX = (endX - startX) * 2;
-			var changeY = (endY - startY) * 2;
+			// convert on-screen pixels to card pixels (the preview scales with the window)
+			const dragScale = Math.max(cardCanvas.width, cardCanvas.height) / previewCanvas.clientHeight;
+			var changeX = Math.round((endX - startX) * dragScale);
+			var changeY = Math.round((endY - startY) * dragScale);
 			if (card.landscape) {
 				const temp = changeX;
 				changeX = -changeY;

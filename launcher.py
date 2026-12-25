@@ -1,7 +1,7 @@
 """
 IMPORTS
 """
-from http.server import SimpleHTTPRequestHandler, HTTPServer
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import webbrowser
 import os
 
@@ -22,12 +22,18 @@ class Handler(SimpleHTTPRequestHandler):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, directory=DIRECTORY, **kwargs)
 
+
+class Server(ThreadingHTTPServer):
+    # The creator page requests hundreds of images at once. The default queue of 5
+    # refuses some of them, and a single missing image can blank the card preview.
+    request_queue_size = 128
+
 """
 START APP
 """
 
 if __name__ == "__main__":
-    webServer = HTTPServer((NAME, PORT), Handler)
+    webServer = Server((NAME, PORT), Handler)
     print("Server started http://%s:%s" % (NAME, PORT))
 
     try:
