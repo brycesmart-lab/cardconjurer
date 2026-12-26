@@ -5099,172 +5099,256 @@ function changeCardIndex() {
 		fetchSetSymbol();
 	}
 }
-function loadAvailableCards(cardKeys = JSON.parse(localStorage.getItem('cardKeys'))) {
-	if (!cardKeys) {
-		cardKeys = [];
-		cardKeys.sort();
-		localStorage.setItem('cardKeys', JSON.stringify(cardKeys));
+//Saved cards are kept in a folder on this computer if possible, and otherwise in the browser. See cardStorage.js
+var savedAs = null; //{name, title} of the card being edited, to suggest the same name when it's saved again
+var latestCardLoad = 0; //so that a slow card can't replace one that was selected after it
+function plainText(text) {
+	return new Option(text).innerHTML;
+}
+function storageFailed(action, error) {
+	console.error(error);
+	notify(plainText(action + ' ' + error.message));
+}
+async function cardStore() {
+	return CardStorage[await CardStorage.hasFolder() ? 'folder' : 'browser'];
+}
+async function loadAvailableCards() {
+	const select = document.querySelector('#load-card-options');
+	try {
+		const hasFolder = await CardStorage.hasFolder();
+		const folderCards = hasFolder ? await CardStorage.folder.names() : [];
+		const browserCards = await CardStorage.browser.names();
+		//changing the list while it's open would interrupt the user
+		const contents = JSON.stringify([hasFolder, folderCards, browserCards]);
+		if (select.dataset.contents == contents) {return;}
+		select.dataset.contents = contents;
+		const options = (names, store) => names.map(name => {
+			const option = new Option(name);
+			option.dataset.store = store;
+			return option;
+		});
+		const none = new Option('None selected', '', true, true);
+		none.disabled = true;
+		select.replaceChildren(none, ...options(folderCards, 'folder'));
+		if (hasFolder && browserCards.length) {
+			const group = document.createElement('optgroup');
+			group.label = 'Saved in this browser';
+			group.append(...options(browserCards, 'browser'));
+			select.append(group);
+		} else {
+			select.append(...options(browserCards, 'browser'));
+		}
+		document.querySelector('#saved-cards-folder').textContent = CardStorage.folder.path || '';
+		document.querySelector('#saved-cards-in-folder').classList.toggle('hidden', !hasFolder);
+		document.querySelector('#saved-cards-in-browser').classList.toggle('hidden', hasFolder);
+		document.querySelector('#move-browser-cards').classList.toggle('hidden', !hasFolder || !browserCards.length);
+	} catch (error) {
+		console.warn('The list of saved cards could not be updated.', error);
 	}
-	document.querySelector('#load-card-options').innerHTML = '<option selected="selected" disabled>None selected</option>';
-	cardKeys.forEach(item => {
-		var cardKeyOption = document.createElement('option');
-		cardKeyOption.innerHTML = item;
-		document.querySelector('#load-card-options').appendChild(cardKeyOption);
-	});
+}
+function selectedSavedCard() {
+	const option = document.querySelector('#load-card-options').selectedOptions[0];
+	return option?.dataset.store ? {name:option.value, store:option.dataset.store} : null;
+}
+function loadSelectedCard() {
+	const selected = selectedSavedCard();
+	if (selected) {loadCard(selected.name, CardStorage[selected.store]);}
+}
+async function openSavedCardsFolder() {
+	try {
+		await CardStorage.folder.open();
+	} catch (error) {
+		storageFailed('The folder could not be opened.', error);
+	}
 }
 function importChanged() {
 	var unique = document.querySelector('#importAllPrints').checked ? 'prints' : '';
 	fetchScryfallData(document.querySelector("#import-name").value, importCard, unique);
 }
-function saveCard(saveFromFile) {
-	var cardKeys = JSON.parse(localStorage.getItem('cardKeys')) || [];
-	var cardKey, cardToSave;
-	if (saveFromFile) {
-		cardKey = saveFromFile.key;
-	} else {
-		cardKey = getCardName();
-	}
-	if (!saveFromFile) {
-		cardKey = prompt('Enter the name you would like to save your card under:', cardKey);
-		if (!cardKey) {return null;}
-	}
-	cardKey = cardKey.trim();
-	if (cardKeys.includes(cardKey)) {
-		if (!confirm('Would you like to overwrite your card previously saved as "' + cardKey + '"?\n(Clicking "cancel" will affix a version number)')) {
-			var originalCardKey = cardKey;
-			var cardKeyNumber = 1;
-			while (cardKeys.includes(cardKey)) {
-				cardKey = originalCardKey + ' (' + cardKeyNumber + ')';
-				cardKeyNumber ++;
-			}
+//Asks before replacing a card. Returns the name that the card was saved under
+async function storeCard(store, name, data) {
+	var result = await store.save(name, data);
+	if (result.conflict) {
+		if (confirm('Would you like to overwrite your card previously saved as "' + result.conflict + '"?\n(Clicking "cancel" will affix a version number)')) {
+			result = await store.save(result.conflict, data, true);
+		} else {
+			result = await store.save(result.suggestion, data);
 		}
 	}
-	if (saveFromFile) {
-		cardToSave = saveFromFile.data;
-	} else {
-		cardToSave = {...JSON.parse(JSON.stringify(card)), frames:framesWithoutImages(card.frames)};
-	}
+	return result.name;
+}
+async function saveCard() {
+	const title = getCardName();
+	const name = prompt('Enter the name you would like to save your card under:', savedAs?.title == title ? savedAs.name : title);
+	if (!name || !name.trim()) {return;}
+	const cardToSave = {...JSON.parse(JSON.stringify(card)), frames:framesWithoutImages(card.frames)};
 	try {
-		localStorage.setItem(cardKey, JSON.stringify(cardToSave));
-		if (!cardKeys.includes(cardKey)) {
-			cardKeys.push(cardKey);
-			cardKeys.sort();
-			localStorage.setItem('cardKeys', JSON.stringify(cardKeys));
-			loadAvailableCards(cardKeys);
+		const store = await cardStore();
+		//the browser doesn't have enough space for copies of images
+		const failed = store == CardStorage.folder ? await CardStorage.embedImages(cardToSave) : [];
+		const savedName = await storeCard(store, name, cardToSave);
+		savedAs = {name:savedName, title:title};
+		notify('Saved "' + plainText(savedName) + '".', 3);
+		if (failed.length) {
+			notify('These images could not be copied, so the saved card still depends on their original location:<br>' + failed.map(plainText).join('<br>'));
 		}
 	} catch (error) {
-		notify('You have exceeded your 5MB of local storage, and your card has failed to save. If you would like to continue saving cards, please download all saved cards, then delete all saved cards to free up space.<br><br>Local storage is most often exceeded by uploading large images directly from your computer. If possible/convenient, using a URL avoids the need to save these large images.<br><br>Apologies for the inconvenience.');
+		storageFailed('Your card was not saved.', error);
 	}
+	await loadAvailableCards();
 }
-async function loadCard(selectedCardKey) {
+async function loadCard(selectedCardKey, store) {
+	const request = ++latestCardLoad;
+	var loaded;
+	try {
+		loaded = await (store || await cardStore()).load(selectedCardKey);
+	} catch (error) {
+		storageFailed('"' + selectedCardKey + '" failed to load.', error);
+		return;
+	}
+	if (request != latestCardLoad) {return;}
+	if (loaded.missing.length) {
+		notify('Some of this card\'s images are missing from its folder: ' + plainText(loaded.missing.join(', ')));
+	}
 	//clear the draggable frames
 	document.querySelector('#frame-list').innerHTML = null;
-	//clear the existing card, then replace it with the new JSON
-	card = {};
-	card = JSON.parse(localStorage.getItem(selectedCardKey));
-	//if the card was loaded properly...
-	if (card) {
-		//load values from card into html inputs
-		document.querySelector('#info-number').value = card.infoNumber;
-		document.querySelector('#info-rarity').value = card.infoRarity;
-		lastDefaultRarity = parseRarity(card.infoRarity);
-		document.querySelector('#info-set').value = card.infoSet;
-		document.querySelector('#info-language').value = card.infoLanguage;
-		document.querySelector('#info-note').value = card.infoNote;
-		document.querySelector('#info-year').value = card.infoYear || date.getFullYear();
-		artistEdited(card.infoArtist);
-		document.querySelector('#text-editor').value = card.text[Object.keys(card.text)[selectedTextIndex]].text;
-		document.querySelector('#text-editor-font-size').value = card.text[Object.keys(card.text)[selectedTextIndex]].fontSize || 0;
-		loadTextOptions(card.text);
-		document.querySelector('#art-x').value = scaleX(card.artX) - scaleWidth(card.marginX);
-		document.querySelector('#art-y').value = scaleY(card.artY) - scaleHeight(card.marginY);
-		document.querySelector('#art-zoom').value = card.artZoom * 100;
-		document.querySelector('#art-rotate').value = card.artRotate || 0;
-		uploadArt(card.artSource);
-		document.querySelector('#setSymbol-x').value = scaleX(card.setSymbolX) - scaleWidth(card.marginX);
-		document.querySelector('#setSymbol-y').value = scaleY(card.setSymbolY) - scaleHeight(card.marginY);
-		document.querySelector('#setSymbol-zoom').value = card.setSymbolZoom * 100;
-		uploadSetSymbol(card.setSymbolSource);
-		document.querySelector('#watermark-x').value = scaleX(card.watermarkX) - scaleWidth(card.marginX);
-		document.querySelector('#watermark-y').value = scaleY(card.watermarkY) - scaleHeight(card.marginY);
-		document.querySelector('#watermark-zoom').value = card.watermarkZoom * 100;
-		// document.querySelector('#watermark-left').value = card.watermarkLeft;
-		// document.querySelector('#watermark-right').value = card.watermarkRight;
-		document.querySelector('#watermark-opacity').value = card.watermarkOpacity * 100;
-		document.getElementById("rounded-corners").checked = !card.noCorners;
-		uploadWatermark(card.watermarkSource);
-		document.querySelector('#serial-number').value = card.serialNumber;
-		document.querySelector('#serial-total').value = card.serialTotal;
-		document.querySelector('#serial-x').value = card.serialX;
-		document.querySelector('#serial-y').value = card.serialY;
-		document.querySelector('#serial-scale').value = card.serialScale;
-		serialInfoEdited();
+	//replace the existing card with the new one
+	card = loaded.card;
+	savedAs = {name:selectedCardKey, title:getCardName()};
+	//load values from card into html inputs
+	document.querySelector('#info-number').value = card.infoNumber;
+	document.querySelector('#info-rarity').value = card.infoRarity;
+	lastDefaultRarity = parseRarity(card.infoRarity);
+	document.querySelector('#info-set').value = card.infoSet;
+	document.querySelector('#info-language').value = card.infoLanguage;
+	document.querySelector('#info-note').value = card.infoNote;
+	document.querySelector('#info-year').value = card.infoYear || date.getFullYear();
+	artistEdited(card.infoArtist);
+	loadTextOptions(card.text); //also fills in the text editor
+	document.querySelector('#art-x').value = scaleX(card.artX) - scaleWidth(card.marginX);
+	document.querySelector('#art-y').value = scaleY(card.artY) - scaleHeight(card.marginY);
+	document.querySelector('#art-zoom').value = card.artZoom * 100;
+	document.querySelector('#art-rotate').value = card.artRotate || 0;
+	uploadArt(card.artSource);
+	document.querySelector('#setSymbol-x').value = scaleX(card.setSymbolX) - scaleWidth(card.marginX);
+	document.querySelector('#setSymbol-y').value = scaleY(card.setSymbolY) - scaleHeight(card.marginY);
+	document.querySelector('#setSymbol-zoom').value = card.setSymbolZoom * 100;
+	uploadSetSymbol(card.setSymbolSource);
+	document.querySelector('#watermark-x').value = scaleX(card.watermarkX) - scaleWidth(card.marginX);
+	document.querySelector('#watermark-y').value = scaleY(card.watermarkY) - scaleHeight(card.marginY);
+	document.querySelector('#watermark-zoom').value = card.watermarkZoom * 100;
+	// document.querySelector('#watermark-left').value = card.watermarkLeft;
+	// document.querySelector('#watermark-right').value = card.watermarkRight;
+	document.querySelector('#watermark-opacity').value = card.watermarkOpacity * 100;
+	document.getElementById("rounded-corners").checked = !card.noCorners;
+	uploadWatermark(card.watermarkSource);
+	document.querySelector('#serial-number').value = card.serialNumber;
+	document.querySelector('#serial-total').value = card.serialTotal;
+	document.querySelector('#serial-x').value = card.serialX;
+	document.querySelector('#serial-y').value = card.serialY;
+	document.querySelector('#serial-scale').value = card.serialScale;
+	serialInfoEdited();
 
-		card.frames.reverse();
-		await card.frames.forEach(item => addFrame([], item));
-		card.frames.reverse();
-		if (card.onload) {
-			await loadScript(card.onload);
+	card.frames.reverse();
+	await card.frames.forEach(item => addFrame([], item));
+	card.frames.reverse();
+	if (card.onload) {
+		await loadScript(card.onload);
+	}
+	card.manaSymbols.forEach(item => loadScript(item));
+	//canvases
+	var canvasesResized = false;
+	canvasList.forEach(name => {
+		if (window[name + 'Canvas'].width != card.width * (1 + card.marginX) || window[name + 'Canvas'].height != card.height * (1 + card.marginY)) {
+			sizeCanvas(name);
+			canvasesResized = true;
 		}
-		card.manaSymbols.forEach(item => loadScript(item));
-		//canvases
-		var canvasesResized = false;
-		canvasList.forEach(name => {
-			if (window[name + 'Canvas'].width != card.width * (1 + card.marginX) || window[name + 'Canvas'].height != card.height * (1 + card.marginY)) {
-				sizeCanvas(name);
-				canvasesResized = true;
+	});
+	if (canvasesResized) {
+		drawTextBuffer();
+		drawFrames();
+		bottomInfoEdited();
+		watermarkEdited();
+	}
+}
+async function deleteCard() {
+	const selected = selectedSavedCard();
+	if (selected && confirm('Delete your saved card "' + selected.name + '"? There is no way to undo this.')) {
+		try {
+			await CardStorage[selected.store].remove(selected.name);
+		} catch (error) {
+			storageFailed('The card could not be deleted.', error);
+		}
+		await loadAvailableCards();
+	}
+}
+//Every saved card, as [{store, name}]
+async function allSavedCards() {
+	const stores = await CardStorage.hasFolder() ? [CardStorage.folder, CardStorage.browser] : [CardStorage.browser];
+	const names = await Promise.all(stores.map(store => store.names()));
+	return stores.flatMap((store, index) => names[index].map(name => ({store:store, name:name})));
+}
+async function deleteSavedCards() {
+	if (confirm('WARNING:\n\nALL of your saved cards will be deleted, including their files! If you would like to save these cards, please make sure you have downloaded them first. There is no way to undo this.\n\n(Press "OK" to delete your cards)')) {
+		try {
+			for (const {store, name} of await allSavedCards()) {
+				await store.remove(name);
 			}
-		});
-		if (canvasesResized) {
-			drawTextBuffer();
-			drawFrames();
-			bottomInfoEdited();
-			watermarkEdited();
+		} catch (error) {
+			storageFailed('Some cards could not be deleted.', error);
 		}
-	} else {
-		notify(selectedCardKey + ' failed to load.', 5)
-	}
-}
-function deleteCard() {
-	var keyToDelete = document.querySelector('#load-card-options').value;
-	if (keyToDelete) {
-		var cardKeys = JSON.parse(localStorage.getItem('cardKeys'));
-		cardKeys.splice(cardKeys.indexOf(keyToDelete), 1);
-		cardKeys.sort();
-		localStorage.setItem('cardKeys', JSON.stringify(cardKeys));
-		localStorage.removeItem(keyToDelete);
-		loadAvailableCards(cardKeys);
-	}
-}
-function deleteSavedCards() {
-	if (confirm('WARNING:\n\nALL of your saved cards will be deleted! If you would like to save these cards, please make sure you have downloaded them first. There is no way to undo this.\n\n(Press "OK" to delete your cards)')) {
-		var cardKeys = JSON.parse(localStorage.getItem('cardKeys'));
-		cardKeys.forEach(key => localStorage.removeItem(key));
-		localStorage.setItem('cardKeys', JSON.stringify([]));
-		loadAvailableCards([]);
+		await loadAvailableCards();
 	}
 }
 async function downloadSavedCards() {
-	var cardKeys = JSON.parse(localStorage.getItem('cardKeys'));
-	if (cardKeys) {
-		var allSavedCards = [];
-		cardKeys.forEach(item => {
-			allSavedCards.push({key:item, data:JSON.parse(localStorage.getItem(item))});
-		});
+	try {
+		//kept in pieces, because all of the images together can be too much for a single string
+		const pieces = [];
+		for (const {store, name} of await allSavedCards()) {
+			pieces.push(pieces.length ? ',' : '[', JSON.stringify({key:name, data:(await store.load(name)).card}));
+		}
+		if (!pieces.length) {return;}
 		var download = document.createElement('a');
-		download.href = URL.createObjectURL(new Blob([JSON.stringify(allSavedCards)], {type:'text'}));
+		download.href = URL.createObjectURL(new Blob([...pieces, ']'], {type:'text'}));
 		download.download = 'saved-cards.cardconjurer';
 		document.body.appendChild(download);
-		await download.click();
+		download.click();
 		download.remove();
+	} catch (error) {
+		storageFailed('Your cards could not be downloaded.', error);
 	}
 }
-function uploadSavedCards(event) {
-	var reader = new FileReader();
-	reader.onload = function () {
-		JSON.parse(reader.result).forEach(item => saveCard(item));
+async function uploadSavedCards(event) {
+	const input = event.target;
+	try {
+		const store = await cardStore();
+		for (const item of JSON.parse(await input.files[0].text())) {
+			await storeCard(store, item.key, item.data);
+		}
+	} catch (error) {
+		storageFailed('Some cards could not be uploaded.', error);
 	}
-	reader.readAsText(event.target.files[0]);
+	input.value = null;
+	await loadAvailableCards();
+}
+//Cards that were saved before there was a folder
+async function moveBrowserCards() {
+	var moved = 0;
+	try {
+		for (const name of await CardStorage.browser.names()) {
+			const data = (await CardStorage.browser.load(name)).card;
+			await CardStorage.embedImages(data);
+			const result = await CardStorage.folder.save(name, data);
+			if (result.conflict) {await CardStorage.folder.save(result.suggestion, data);}
+			//only once the copy is safe
+			await CardStorage.browser.remove(name);
+			moved ++;
+		}
+	} catch (error) {
+		storageFailed('Some cards could not be moved, and are still saved in this browser.', error);
+	}
+	notify('Moved ' + moved + ' card' + (moved == 1 ? '' : 's') + ' to your saved cards folder.', 5);
+	await loadAvailableCards();
 }
 //TUTORIAL TAB
 function loadTutorialVideo() {
@@ -5628,9 +5712,18 @@ bindInputs('#frame-editor-hsl-saturation', '#frame-editor-hsl-saturation-slider'
 bindInputs('#frame-editor-hsl-lightness', '#frame-editor-hsl-lightness-slider');
 bindInputs('#show-guidelines', '#show-guidelines-2', true);
 
+// Text that was drawn before its font arrived has to be drawn again
+document.fonts.addEventListener('loadingdone', () => {
+	if (card.text) {drawTextBuffer();}
+	if (card.bottomInfo) {bottomInfoEdited();}
+});
+// Saga chapters and planeswalker abilities are only drawn once, so their fonts have to be ready beforehand
+['plantinsemibold', 'belerenbsc'].forEach(font => document.fonts.load('16px ' + font));
+
 // Load / init whatever
 document.querySelector('#loadFrameVersion').addEventListener('click', frameVersionLoaded);
 document.querySelector('#default-symbol-rarity').innerHTML = setSymbolRarities.map(item => `<option value='${item.key}'>${item.name}</option>`).join('');
 loadStartingFrame(Settings.get('defaults.frame'));
 loadAvailableCards();
+window.addEventListener('focus', loadAvailableCards); //the folder may have been changed in the meantime
 initDraggableArt();

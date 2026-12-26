@@ -17,6 +17,11 @@ if (!loadedVersions.includes('/js/frames/versionNeoBasics.js')) {
 	document.querySelector('#creator-menu-sections').appendChild(newHTML);
 	loadScript('/js/frames/manaSymbolsMysticalArchiveJP.js');
 }
+//show the sizes that the card already has
+var stretchedFrame = card.frames.find(frame => frame.src.includes('neo/basics/') && 'stretch' in frame);
+if (stretchedFrame) {
+	document.querySelector('#nb-change').value = Math.round(stretchedFrame.stretch[0].change[1] * 2100) + 330;
+}
 
 function stretchNeoBasics() {
 	const change = [0, (parseInt(document.querySelector('#nb-change').value) - 330) / 2100];

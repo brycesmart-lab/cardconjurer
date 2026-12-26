@@ -503,6 +503,9 @@ a.underline {
 	grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
 	grid-gap: 0.5rem;
 }
+.file-path {
+	overflow-wrap: anywhere;
+}
 .input-description {
 	color: var(--font-color-2);
 	font-style: italic;

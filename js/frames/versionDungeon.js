@@ -1,3 +1,6 @@
+if (!card.dungeon) {
+	card.dungeon = {abilities:[1, 1, 1, 0], count:3, x:0.1, width:0.3947};
+}
 //checks to see if it needs to run
 if (!loadedVersions.includes('/js/frames/versionDungeon.js')) {
 	loadedVersions.push('/js/frames/versionDungeon.js');
@@ -23,9 +26,6 @@ if (!loadedVersions.includes('/js/frames/versionDungeon.js')) {
 			<option value="C">Colorless</option>
 		</select>
 	</div>`;
-	if (!card.dungeon) {
-		card.dungeon = {abilities:[1, 1, 1, 0], count:3, x:0.1, width:0.3947};
-	}
 	document.querySelector('#creator-menu-sections').appendChild(newHTML);
 	var dungeonFXtop = new Image(); setImageUrl(dungeonFXtop, '/img/frames/dungeon/walls/fx/top.png');
 	var dungeonFXleft = new Image(); setImageUrl(dungeonFXleft, '/img/frames/dungeon/walls/fx/left.png');
@@ -55,11 +55,25 @@ if (!loadedVersions.includes('/js/frames/versionDungeon.js')) {
 	var dungeonTextureR = new Image(); setImageUrl(dungeonTextureR, '/img/frames/dungeon/walls/textures/r.png');
 	var dungeonTextureG = new Image(); setImageUrl(dungeonTextureG, '/img/frames/dungeon/walls/textures/g.png');
 	var dungeonTextureC = new Image(); setImageUrl(dungeonTextureC, '/img/frames/dungeon/walls/textures/c.png');
+	fixDungeonInputs();
 	dungeonTextureC.onload = dungeonEditedBuffer;
+} else {
+	fixDungeonInputs();
+	dungeonEditedBuffer();
+}
+
+//cards that don't have a layout yet use the one that's already in the inputs
+function fixDungeonInputs() {
+	if (card.dungeon.layout) {
+		document.querySelector('#dungeon-input').value = card.dungeon.layout;
+		document.querySelector('#dungeon-color').value = card.dungeon.color;
+	}
 }
 
 var drawingDungeon;
 function dungeonEditedBuffer() {
+	card.dungeon.layout = document.querySelector('#dungeon-input').value;
+	card.dungeon.color = document.querySelector('#dungeon-color').value;
 	clearTimeout(drawingDungeon);
 	drawingDungeon = setTimeout(dungeonEdited, 500);
 }

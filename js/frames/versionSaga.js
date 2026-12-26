@@ -1,3 +1,6 @@
+if (!card.saga) {
+	card.saga = {abilities:[1, 1, 1, 0], count:3, x:(card.version === "oldSaga" ? 0.1114 : 0.1), width:(card.version === "oldSaga" ? 0.3727 : 0.3947)};
+}
 //checks to see if it needs to run
 if (!loadedVersions.includes('/js/frames/versionSaga.js')) {
 	loadedVersions.push('/js/frames/versionSaga.js');
@@ -30,15 +33,14 @@ if (!loadedVersions.includes('/js/frames/versionSaga.js')) {
 			<input id='saga-chapters-3' type='number' class='input' oninput='sagaEdited();' min='0' max='3' step='1'>
 		</div>
 	</div>`;
-	if (!card.saga) {
-		card.saga = {abilities:[1, 1, 1, 0], count:3, x:(card.version === "oldSaga" ? 0.1114 : 0.1), width:(card.version === "oldSaga" ? 0.3727 : 0.3947)};
-	}
 	document.querySelector('#creator-menu-sections').appendChild(newHTML);
 	var sagaChapter = new Image();
 	setImageUrl(sagaChapter, '/img/frames/saga/sagaChapter.png');
 	var sagaDivider = new Image();
 	setImageUrl(sagaDivider, '/img/frames/saga/sagaDivider.png');
 	sagaChapter.onload = sagaDivider.onload = sagaEdited;
+	fixSagaInputs(sagaEdited);
+} else {
 	fixSagaInputs(sagaEdited);
 }
 

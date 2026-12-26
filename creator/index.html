@@ -682,9 +682,18 @@
 							<h5 class='padding margin-bottom input-description'>Save your current card</h5>
 							<button class='input margin-bottom' onclick='saveCard();'>Save Card</button>
 							<h5 class='padding margin-bottom input-description'>Load a saved card</h5>
-							<select id='load-card-options' class='input margin-bottom' type='text' onchange='loadCard(this.value);'></select>
+							<select id='load-card-options' class='input margin-bottom' type='text' onchange='loadSelectedCard();'></select>
 							<h5 class='padding margin-bottom input-description'>Delete selected card</h5>
-							<button class='input' onclick='deleteCard();'>Delete Card</button>
+							<button class='input margin-bottom' onclick='deleteCard();'>Delete Card</button>
+							<div id='saved-cards-in-folder' class='hidden'>
+								<h5 class='padding margin-bottom input-description'>Your saved cards are in <span id='saved-cards-folder' class='file-path'></span></h5>
+								<button class='input' onclick='openSavedCardsFolder();'>Open Folder</button>
+							</div>
+							<h5 id='saved-cards-in-browser' class='padding input-description hidden'>Your cards are being saved in this browser, which is limited to 5MB. Start Card Conjurer with launcher.exe or launcher.py to save them to a folder instead.</h5>
+							<div id='move-browser-cards' class='hidden'>
+								<h5 class='padding margin-top margin-bottom input-description'>You also have older cards that are saved in this browser, which is limited to 5MB</h5>
+								<button class='input' onclick='moveBrowserCards();'>Move Them to the Folder</button>
+							</div>
 						</div>
 						<div class='readable-background padding margin-bottom'>
 							<h5 class='padding margin-bottom input-description'>Download all saved cards</h5>
@@ -699,10 +708,11 @@
 								How are my cards saved?
 							</h5>
 							<div class='padding'>
-								<h5 class='margin-top'>Cards are saved on your computer under your browser's localstorage, which usually has a limit of 5MB and cannot be changed.</h5>
-								<h5 class='margin-top'>Unfortunately, this means that if you save a lot of cards, you could run out of space.</h5>
-								<h5 class='margin-top'>Your localstorage runs out of space especially fast when you upload images directly from your computer, because the image itself has to be saved. However, if possible, uploading images via URL will save massive amounts of space, allowing you to save many more cards.</h5>
-								<h5 class='margin-top'>And if you do run out of space, don't worry! You can download all saved cards then delete all saved cards,  freeing up all 5MB of space. And when you'd like to edit the cards you previously downloaded/deleted, you can reupload them via the file upload (under "Upload previously downloaded cards").</h5>
+								<h5 class='margin-top'>Cards are saved as files on your computer, in the folder shown above. The only limit is the free space on your drive.</h5>
+								<h5 class='margin-top'>Each card has its own folder, which contains its images (art, set symbol, watermark, and any frames you uploaded) and a card.json file with everything else. Images from the internet are copied too, so your card keeps working if the original disappears.</h5>
+								<h5 class='margin-top'>You can rename, copy, back up, or delete these folders in your file manager. A folder's name is the name you'll see in the list of saved cards. You can also replace an image with a new file, as long as it has the same name.</h5>
+								<h5 class='margin-top'>The folder is only available when Card Conjurer was started with launcher.exe or launcher.py. Otherwise, cards are saved in your browser's localstorage, which usually has a limit of 5MB.</h5>
+								<h5 class='margin-top'>These saves are for cards you're still working on. To get a finished image, use the download links below the card.</h5>
 							</div>
 						</div>
 					</div>

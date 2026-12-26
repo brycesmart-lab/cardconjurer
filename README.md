@@ -4,7 +4,7 @@ In November of 2022, Wizards of the Coast served the original creator and webhos
 This repository is for the purpose of making the application usable on your local machine and maintaining templates in perpetuity.
 ## Setup
 - Clone this repo somewhere on your system. (Or download the Zip with CODE > Download Zip above)
-- Run server.exe (or mac-server for MacOS, linux-server for linux)
+- On Windows, run `launcher.exe`. On macOS and Linux, run `python3 launcher.py` in this folder
 - You're good to go! You could also set up Card Conjurer in a more traditional method using WAMP, Docker, XAMPP, etc.
 
 
@@ -91,11 +91,21 @@ Open **Settings** from the navigation menu to change:
 
 You can also save these from the Card Creator: "Save as Default Frame" is in the Frame tab, and "Save as Default Set Symbol" is in the Set Symbol tab.
 
-Settings are saved in your browser, like your saved cards. For developers: settings are defined in `js/settings.js`, and their controls are in `js/settingsPage.js`.
+Settings are saved in your browser. For developers: settings are defined in `js/settings.js`, and their controls are in `js/settingsPage.js`.
+
+## Saved Cards
+
+Start Card Conjurer with `launcher.exe` (Windows) or `python3 launcher.py` (any system with Python 3) to save your works in progress as files. They go in `Card Conjurer/Saved Cards` in your user folder, with one folder per card that holds its images and a `card.json` file. Use **Open Folder** in the Import/Save tab to see them. The only limit is the free space on your drive.
+
+To use another location, set the `CARD_CONJURER_SAVES` environment variable to a folder before starting the launcher.
+
+Cards are saved in your browser (up to about 5MB in total) if you run the site another way, such as with Docker, or with `launcher-macos` or `launcher-linux`, which were built before this feature was added. Cards that are already in your browser can be moved to the folder from the Import/Save tab.
+
+For developers: `card_store.py` reads and writes the files, `launcher.py` makes them available to the site, and `js/cardStorage.js` is the browser's side. After changing either Python file, rebuild the launcher with `pip install pyinstaller` and `python -m PyInstaller launcher.spec`, then copy it here from the `dist` folder. PyInstaller can only build for the system it runs on.
 
 ## Using Local Images
 
-If you're saving a lot of cards custom images you might hit the data limit for uploaded images (about 2MB).
+If your cards are saved in your browser and have a lot of custom images, you might hit its data limit (about 5MB).
 
 You can avoid this by putting the image files in the `local_art` directory of this repo. Then, when selecting the image in the Art tab of the card creator, instead of uploading the image you can type the file name in the "Via URL" field. This will use the image directly from the `local_art` directory instead of needing to store the whole image in the save file.
 

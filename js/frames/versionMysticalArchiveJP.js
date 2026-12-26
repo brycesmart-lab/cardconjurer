@@ -21,6 +21,12 @@ if (!loadedVersions.includes('/js/frames/versionMysticalArchiveJP.js')) {
 	document.querySelector('#creator-menu-sections').appendChild(newHTML);
 	loadScript('/js/frames/manaSymbolsMysticalArchiveJP.js');
 }
+//show the sizes that the card already has
+var stretchedFrame = card.frames.find(frame => frame.src.includes('Archive/jp') && 'stretch' in frame);
+if (stretchedFrame) {
+	document.querySelector('#ma-change1').value = Math.round(stretchedFrame.stretch[0].change[1] * 2100) + 270;
+	document.querySelector('#ma-change2').value = Math.round(stretchedFrame.stretch[1].change[0] * 1260) + 430;
+}
 
 function stretchMysticalArchive() {
 	const change1 = [0, (parseInt(document.querySelector('#ma-change1').value) - 270) / 2100];

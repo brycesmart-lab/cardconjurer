@@ -1,6 +1,4 @@
-//checks to see if it needs to run
-if (!loadedVersions.includes('/js/frames/versionQRCode.js')) {
-	loadedVersions.push('/js/frames/versionQRCode.js');
+if (!card.qrCode) {
 	card.qrCode = {
 		x:0.35,
 		y:0.7224,
@@ -12,6 +10,10 @@ if (!loadedVersions.includes('/js/frames/versionQRCode.js')) {
 		padding:0,
 		url:'https://cardconjurer.com/'
 	}
+}
+//checks to see if it needs to run
+if (!loadedVersions.includes('/js/frames/versionQRCode.js')) {
+	loadedVersions.push('/js/frames/versionQRCode.js');
 	sizeCanvas('qrious');
 	sizeCanvas('qrCode');
 	document.querySelector('#creator-menu-tabs').innerHTML += '<h3 class="selectable readable-background" onclick="toggleCreatorTabs(event, `qrCode`)">QR Code</h3>';
@@ -38,10 +40,14 @@ if (!loadedVersions.includes('/js/frames/versionQRCode.js')) {
 	</div>-->
 	`;
 	document.querySelector('#creator-menu-sections').appendChild(newHTML);
-	loadScript('/js/qrious.min.js');
+	loadScript('/js/qrious.min.js', () => updateQRCode());
+} else if (typeof QRious !== 'undefined') {
+	updateQRCode();
 }
+document.querySelector('#qr-code-url').value = card.qrCode.url;
 
 function updateQRCode(url = card.qrCode.url) {
+	card.qrCode.url = url;
 	//generate qr code
 	var qr = new QRious({
 		background: card.qrCode.bgColor,
