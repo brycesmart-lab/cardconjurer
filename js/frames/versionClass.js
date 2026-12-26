@@ -7,25 +7,16 @@ if (!loadedVersions.includes('/js/frames/versionClass.js')) {
 	newHTML.id = 'creator-menu-class';
 	newHTML.classList.add('hidden');
 	newHTML.innerHTML = `
-	<div class='readable-background padding'>
-		<h5 class='padding margin-bottom input-description'>Adjust the height of each Class level</h5>
-		<h5 class='padding margin-bottom input-description'>First Level:</h5>
-		<div class='padding input-grid margin-bottom'>
-			<input id='class-height-0' type='number' class='input' oninput='classEdited();' min='0'>
+	<section class='readable-background panel'>
+		<h4 class='panel-title'>Class Levels</h4>
+		<p class='panel-hint'>Set the height of each level.</p>
+		<div class='field-grid'>
+			<label class='field'><span class='field-label'>First level (px)</span><input id='class-height-0' type='number' class='input' oninput='classEdited();' min='0'></label>
+			<label class='field'><span class='field-label'>Second level (px)</span><input id='class-height-1' type='number' class='input' oninput='classEdited();' min='0'></label>
+			<label class='field'><span class='field-label'>Third level (px)</span><input id='class-height-2' type='number' class='input' oninput='classEdited();' min='0'></label>
+			<label class='field'><span class='field-label'>Fourth level (px)</span><input id='class-height-3' type='number' class='input' oninput='classEdited();' min='0'></label>
 		</div>
-		<h5 class='padding margin-bottom input-description'>Second Level:</h5>
-		<div class='padding input-grid margin-bottom'>
-			<input id='class-height-1' type='number' class='input' oninput='classEdited();' min='0'>
-		</div>
-		<h5 class='padding margin-bottom input-description'>Third Level:</h5>
-		<div class='padding input-grid margin-bottom'>
-			<input id='class-height-2' type='number' class='input' oninput='classEdited();' min='0'>
-		</div>
-		<h5 class='padding margin-bottom input-description'>Fourth Level:</h5>
-		<div class='padding input-grid margin-bottom'>
-			<input id='class-height-3' type='number' class='input' oninput='classEdited();' min='0'>
-		</div>
-	</div>`;
+	</section>`;
 	if (!card.class) {
 		card.class = {x:0.5014 , width:0.422, count:0}
 	}

@@ -6,18 +6,13 @@ if (!loadedVersions.includes('/js/frames/versionMysticalArchiveJP.js')) {
 	newHTML.id = 'creator-menu-mysticalArchive';
 	newHTML.classList.add('hidden');
 	newHTML.innerHTML = `
-	<div class='readable-background padding'>
-		<h5 class='padding margin-bottom input-description'>Adjust the title bar's height:</h5>
-		<input id='ma-change1' class='input' type='number' oninput='stretchMysticalArchive();' min='100', max='1000', value='270', step='5'>
-	</div>
-	<div class='readable-background padding'>
-		<h5 class='padding margin-bottom input-description'>Adjust the type bar's width:</h5>
-		<input id='ma-change2' class='input' type='number' oninput='stretchMysticalArchive();' min='150', max='1000', value='430', step='5'>
-	</div>
-	<!-- <div class='readable-background padding'>
-		<h5 class='padding margin-bottom input-description'>Targets:</h5>
-		<input id='ma-targets' class='input' type='text' oninput='stretchMysticalArchive();'>
-	</div> -->`;
+	<section class='readable-background panel'>
+		<h4 class='panel-title'>Mystical Archive</h4>
+		<div class='field-grid'>
+			<label class='field'><span class='field-label'>Title bar height</span><input id='ma-change1' class='input' type='number' oninput='stretchMysticalArchive();' min='100' max='1000' value='270' step='5'></label>
+			<label class='field'><span class='field-label'>Type bar width</span><input id='ma-change2' class='input' type='number' oninput='stretchMysticalArchive();' min='150' max='1000' value='430' step='5'></label>
+		</div>
+	</section>`;
 	document.querySelector('#creator-menu-sections').appendChild(newHTML);
 	loadScript('/js/frames/manaSymbolsMysticalArchiveJP.js');
 }

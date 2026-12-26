@@ -11,21 +11,19 @@ if (!loadedVersions.includes('/js/frames/versionDungeon.js')) {
 	newHTML.id = 'creator-menu-dungeon';
 	newHTML.classList.add('hidden');
 	newHTML.innerHTML = `
-	<div class='readable-background padding margin-bottom'>
-		<h5 class='padding margin-bottom input-description'>Use the following textbox to specify your room locations and sizes.<br><br>Each room must be separated by a new line, and may only include numeric characters.<br><br>Each number must be seperated by a comma, and ordered as follows:<br>X,Y,Width,Height,Door-1,Door-2,...<br>(doors are optional).<br><br>Apologies for the difficult interface; I hope to implement an improved UI in the future.</h5>
-		<textarea id='dungeon-input' type='number' class='input margin-bottom' oninput='dungeonEditedBuffer();'>0,0,16,2,3,11\n0,2,8,4,1.5,5.5\n8,2,8,4,0.5,4.5\n0,6,5,5,1.5\n5,6,6,5,0.5,3.5\n11,6,5,5,1.5\n0,11,8,4,3\n8,11,8,4,3\n0,15,16,4,7</textarea>
-	</div>
-	<div class='readable-background padding'>
-		<h5 class='padding margin-bottom input-description'>Select the dungeon wall color:</h5>
-		<select id='dungeon-color' class='input' onchange='dungeonEditedBuffer();'>
+	<section class='readable-background panel'>
+		<h4 class='panel-title'>Dungeon Rooms</h4>
+		<p class='panel-hint'>Put each room on its own line, as numbers separated by commas: X, Y, Width, Height, Door 1, Door 2, and so on. Doors are optional.</p>
+			<label class='field'><span class='field-label'>Rooms</span><textarea id='dungeon-input' class='input' oninput='dungeonEditedBuffer();'>0,0,16,2,3,11\n0,2,8,4,1.5,5.5\n8,2,8,4,0.5,4.5\n0,6,5,5,1.5\n5,6,6,5,0.5,3.5\n11,6,5,5,1.5\n0,11,8,4,3\n8,11,8,4,3\n0,15,16,4,7</textarea></label>
+			<label class='field'><span class='field-label'>Wall color</span><select id='dungeon-color' class='input' onchange='dungeonEditedBuffer();'>
 			<option value="W">White</option>
 			<option value="U">Blue</option>
 			<option value="B" selected="selected">Black</option>
 			<option value="R">Red</option>
 			<option value="G">Green</option>
 			<option value="C">Colorless</option>
-		</select>
-	</div>`;
+		</select></label>
+	</section>`;
 	document.querySelector('#creator-menu-sections').appendChild(newHTML);
 	var dungeonFXtop = new Image(); setImageUrl(dungeonFXtop, '/img/frames/dungeon/walls/fx/top.png');
 	var dungeonFXleft = new Image(); setImageUrl(dungeonFXleft, '/img/frames/dungeon/walls/fx/left.png');

@@ -577,21 +577,6 @@ textarea.input {
 .collapsed + div {
 	display: none;
 }
-/*Videos*/
-.video {
-	position: relative;
-	padding-bottom: 56.25%;
-	padding-top: 30px;
-	height: 0;
-	overflow: hidden;
-}
-.video iframe, .video object, .video embed, .video video {
-	position: absolute;
-	top: 0;
-	left: 0;
-	width: 100%;
-	height: 100%;
-}
 /*drop to upload*/
 .drop-area {
 	border: 0.125rem dashed gray;
@@ -716,6 +701,222 @@ textarea.input {
 	grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
 	grid-gap: 0.5rem;
 	margin-bottom: 0.5rem;
+}
+/*Creator Menu Panels (one per group of settings, with labelled fields and grids of buttons)*/
+.creator-menu .creator-menu-tabs {
+	grid-template-columns: repeat(auto-fit, minmax(min(12rem, 50% - 0.5rem), 1fr));
+}
+.creator-menu-tabs > .selectable {
+	border-radius: 0.5rem 0.5rem 0 0;
+}
+.creator-menu .creator-menu-tabs > .selectable {
+	padding-left: 0.5rem;
+	padding-right: 0.5rem;
+	font-size: calc(1.6rem * var(--text-scale));
+}
+.panel {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	grid-gap: 1rem;
+	margin-bottom: 1rem;
+	padding: 1.25rem;
+	border: 1px solid #fff3;
+	border-radius: 0.5rem;
+}
+.panel-title {
+	padding-bottom: 0.5rem;
+	border-bottom: 2px solid var(--color-selected);
+	font-size: calc(1.6rem * var(--text-scale));
+	font-family: Montserrat-SemiBold, Helvetica, Tahoma, Verdana, Geneva, sans-serif;
+}
+.panel-hint {
+	color: var(--font-color-2);
+	font-size: calc(1.2rem * var(--text-scale));
+	line-height: 1.35;
+}
+.panel-footer {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75rem;
+	align-items: center;
+	justify-content: space-between;
+}
+.panel-footer > .panel-hint {
+	flex: 1 1 20rem;
+}
+.panel-footer.hidden {
+	display: none;
+}
+.subpanel-grid, .field-grid, .button-grid, .option-grid {
+	display: grid;
+	grid-gap: 1rem;
+}
+.subpanel-grid {
+	grid-template-columns: repeat(auto-fit, minmax(min(26rem, 100%), 1fr));
+}
+.field-grid {
+	grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr));
+}
+.field-grid-end {
+	align-items: end;
+}
+.button-grid {
+	grid-template-columns: repeat(auto-fill, minmax(min(15rem, 100%), 1fr));
+	grid-gap: 0.75rem;
+}
+.subpanel > .button-grid {
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.option-grid {
+	grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 1fr));
+	grid-gap: 0.75rem;
+}
+.subpanel {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	grid-gap: 1rem;
+	align-content: start;
+	padding: 1rem;
+	background: #ffffff0d;
+	border-radius: 0.5rem;
+}
+.subpanel-title {
+	font-size: calc(1.4rem * var(--text-scale));
+}
+.field {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	grid-gap: 0.4rem;
+	align-content: start;
+}
+.field-label {
+	font-size: calc(1.2rem * var(--text-scale));
+	font-family: Montserrat-Medium, Helvetica, Tahoma, Verdana, Geneva, sans-serif;
+}
+h5.field-label {
+	margin-bottom: 0.4rem;
+}
+#selectedPreview {
+	color: var(--font-color-2);
+}
+.panel .input {
+	min-height: 2.75rem;
+	padding: 0.4rem 0.6rem;
+	border: 1px solid #fff4;
+	border-radius: 0.35rem;
+}
+.panel textarea.input {
+	min-height: 10rem;
+}
+.panel .input[type=color] {
+	padding: 0.2rem;
+}
+.panel .autocomplete-items > .input {
+	border-radius: 0;
+}
+.panel .input:focus-visible, .button:focus-visible, .button:focus-within, .toggle:focus-within {
+	outline: 0.15rem solid var(--color-selected);
+	outline-offset: 0.1rem;
+}
+/*Dropped files only work on the file input itself, so it fills the whole area*/
+.panel .drop-area {
+	border: none;
+}
+.panel .drop-area > .input {
+	padding: 1.25rem 0.75rem;
+	border: 0.125rem dashed #fff6;
+}
+.button {
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 0.25rem;
+	min-height: 3.25rem;
+	padding: 0.6rem 1rem;
+	border: 1px solid #fff4;
+	border-radius: 0.5rem;
+	background: #484848;
+	color: inherit;
+	font-size: calc(1.3rem * var(--text-scale));
+	font-family: Montserrat-SemiBold, Helvetica, Tahoma, Verdana, Geneva, sans-serif;
+	text-align: center;
+	user-select: none;
+	cursor: pointer;
+	transition: filter 0.15s;
+}
+.button:hover {
+	filter: brightness(1.25);
+}
+.button:active {
+	filter: brightness(0.85);
+}
+.button:disabled {
+	opacity: 0.45;
+	filter: none;
+	cursor: not-allowed;
+}
+.button-primary {
+	background: var(--color-primary);
+	border-color: var(--color-selected);
+}
+.button-danger {
+	background: #5c2323;
+	border-color: #d66;
+}
+.button-hint, .toggle-hint {
+	font-size: calc(1.1rem * var(--text-scale));
+	font-family: Montserrat-Medium, Helvetica, Tahoma, Verdana, Geneva, sans-serif;
+}
+.button-hint {
+	color: #ddd;
+}
+.toggle-hint {
+	color: var(--font-color-2);
+}
+.toggle {
+	box-sizing: border-box;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	gap: 0.25rem;
+	min-height: 3.25rem;
+	padding: 0.6rem 0.75rem 0.6rem 3rem;
+	border: 1px solid #fff2;
+	border-radius: 0.5rem;
+	background: #ffffff0d;
+}
+.toggle:hover {
+	background: #ffffff1f;
+}
+.toggle > .checkmark {
+	top: calc(50% - 0.75rem);
+	left: 0.75rem;
+}
+.toggle-title {
+	font-size: calc(1.25rem * var(--text-scale));
+	font-family: Montserrat-Medium, Helvetica, Tahoma, Verdana, Geneva, sans-serif;
+}
+.panel .text-option {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 0.6rem 1rem;
+	border: 1px solid #fff4;
+	border-radius: 0.5rem;
+	font-size: calc(1.3rem * var(--text-scale));
+}
+.panel .text-option.selected {
+	background: var(--color-primary);
+	border-color: var(--color-selected);
+}
+.visually-hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
 }
 /*Selectables*/
 .selectable {
@@ -917,15 +1118,6 @@ textarea.input {
 .text-codes > * {
 	border: 1px solid black;
 	padding: 0.5rem;
-}
-/*download button*/
-.download {
-	text-align: center;
-	user-select: none;
-	cursor: pointer;
-}
-.download:hover {
-	text-decoration: underline;
 }
 /*Settings Page only*/
 .settings-page {

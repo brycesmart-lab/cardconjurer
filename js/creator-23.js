@@ -4610,9 +4610,6 @@ function drawCard() {
 	cardContext.save();
 	cardContext.translate(scaleX(card.artX), scaleY(card.artY));
 	cardContext.rotate(Math.PI / 180 * (card.artRotate || 0));
-	if (document.querySelector('#grayscale-art').checked) {
-		cardContext.filter='grayscale(1)';
-	}
 	cardContext.drawImage(art, 0, 0, art.width * card.artZoom, art.height * card.artZoom);
 	cardContext.restore();
 	// frame elements
@@ -5118,6 +5115,7 @@ async function loadAvailableCards() {
 		} else {
 			select.append(...options(browserCards, 'browser'));
 		}
+		savedCardSelected();
 		document.querySelector('#saved-cards-folder').textContent = CardStorage.folder.path || '';
 		document.querySelector('#saved-cards-in-folder').classList.toggle('hidden', !hasFolder);
 		document.querySelector('#saved-cards-in-browser').classList.toggle('hidden', hasFolder);
@@ -5129,6 +5127,12 @@ async function loadAvailableCards() {
 function selectedSavedCard() {
 	const option = document.querySelector('#load-card-options').selectedOptions[0];
 	return option?.dataset.store ? {name:option.value, store:option.dataset.store} : null;
+}
+//Open and Delete only work once a card has been chosen
+function savedCardSelected() {
+	const nothingSelected = !selectedSavedCard();
+	document.querySelector('#open-card').disabled = nothingSelected;
+	document.querySelector('#delete-card').disabled = nothingSelected;
 }
 function loadSelectedCard() {
 	const selected = selectedSavedCard();
@@ -5332,13 +5336,6 @@ async function moveBrowserCards() {
 	}
 	notify('Moved ' + moved + ' card' + (moved == 1 ? '' : 's') + ' to your saved cards folder.', 5);
 	await loadAvailableCards();
-}
-//TUTORIAL TAB
-function loadTutorialVideo() {
-	var video = document.querySelector('.video > iframe');
-	if (video.src == '') {
-		video.src = 'https://www.youtube-nocookie.com/embed/e4tnOiub41g?rel=0';
-	}
 }
 // GUIDELINES
 function drawNewGuidelines() {
@@ -5707,6 +5704,7 @@ document.fonts.addEventListener('loadingdone', () => {
 document.querySelector('#loadFrameVersion').addEventListener('click', frameVersionLoaded);
 document.querySelector('#default-symbol-rarity').innerHTML = setSymbolRarities.map(item => `<option value='${item.key}'>${item.name}</option>`).join('');
 loadStartingFrame(Settings.get('defaults.frame'));
+savedCardSelected();
 loadAvailableCards();
 window.addEventListener('focus', loadAvailableCards); //the folder may have been changed in the meantime
 initDraggableArt();

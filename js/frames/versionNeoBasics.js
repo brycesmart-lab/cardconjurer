@@ -6,14 +6,12 @@ if (!loadedVersions.includes('/js/frames/versionNeoBasics.js')) {
 	newHTML.id = 'creator-menu-neoBasics';
 	newHTML.classList.add('hidden');
 	newHTML.innerHTML = `
-	<div class='readable-background padding'>
-		<h5 class='padding margin-bottom input-description'>Adjust the title bar's height:</h5>
-		<input id='nb-change' class='input' type='number' oninput='stretchNeoBasics();' min='330', max='1000', value='330', step='10'>
-	</div>
-	<!--<div class='readable-background padding'>
-		<h5 class='padding margin-bottom input-description'>Adjust the targets:</h5>
-		<input id='targets' class='input' type='text' oninput='stretchNeoBasics();' value='0'>
-	</div>-->`;
+	<section class='readable-background panel'>
+		<h4 class='panel-title'>Kamigawa Basics</h4>
+		<div class='field-grid'>
+			<label class='field'><span class='field-label'>Title bar height</span><input id='nb-change' class='input' type='number' oninput='stretchNeoBasics();' min='330' max='1000' value='330' step='10'></label>
+		</div>
+	</section>`;
 	document.querySelector('#creator-menu-sections').appendChild(newHTML);
 	loadScript('/js/frames/manaSymbolsMysticalArchiveJP.js');
 }

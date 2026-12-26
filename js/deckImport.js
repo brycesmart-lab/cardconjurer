@@ -231,7 +231,7 @@ async function importDeck() {
 	try {
 		const report = await DeckImport.run(deck, document.querySelector('#deck-import-list').value, message => status.textContent = message, document.querySelector('#deck-import-recolor').checked);
 		const count = list => list.length + (list.length == 1 ? ' card' : ' cards');
-		const lines = [`Saved ${count(report.saved)} in "${deck}". You can open them from "Load a saved card" below.`];
+		const lines = [`Saved ${count(report.saved)} in "${deck}". You can open them from "My Cards" above.`];
 		if (report.notFound.length) {lines.push(`Not found, so please check the spelling: ${report.notFound.join('; ')}`);}
 		if (report.recolored.length) {lines.push(`Colored the frames of ${count(report.recolored)} that you already had. If one of them is open, load it again before saving it.`);}
 		if (report.existing.length) {lines.push(`Already in this deck, so left unchanged: ${report.existing.join('; ')}`);}

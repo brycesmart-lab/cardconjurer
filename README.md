@@ -95,7 +95,7 @@ Settings are saved in your browser. For developers: settings are defined in `js/
 
 ## Saved Cards
 
-Start Card Conjurer with `launcher.exe` (Windows) or `python3 launcher.py` (any system with Python 3) to save your works in progress as files. They go in `Card Conjurer/Saved Cards` in your user folder, with one folder per card that holds its images and a `card.json` file. Use **Open Folder** in the Import/Save tab to see them. The only limit is the free space on your drive.
+Start Card Conjurer with `launcher.exe` (Windows) or `python3 launcher.py` (any system with Python 3) to save your works in progress as files. They go in `Card Conjurer/Saved Cards` in your user folder, with one folder per card that holds its images and a `card.json` file. In the Import/Save tab, use **Save Card**, **Open Card**, and **Delete Card** to manage them, and **Open Folder** to see the files. The only limit is the free space on your drive.
 
 ### Importing a deck
 

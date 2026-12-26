@@ -55,10 +55,13 @@
 			</div>
 			<div>
 				<h5 class='input-description'>HSL Adjustments</h5>
+				<h5 class='field-label'>Hue</h5>
 				<input id='frame-editor-hsl-hue-slider' class='input' type='range' min='-180' max='180' value='0' step='1'>
 				<input id='frame-editor-hsl-hue' class='input' type='number' min='-180' max='180' value='0' step='1'>
+				<h5 class='field-label'>Saturation</h5>
 				<input id='frame-editor-hsl-saturation-slider' class='input' type='range' min='-100' max='100' value='0' step='1'>
 				<input id='frame-editor-hsl-saturation' class='input' type='number' min='-100' max='100' value='0' step='1'>
+				<h5 class='field-label'>Lightness</h5>
 				<input id='frame-editor-hsl-lightness-slider' class='input' type='range' min='-100' max='100' value='0' step='1'>
 				<input id='frame-editor-hsl-lightness' class='input' type='number' min='-100' max='100' value='0' step='1'>
 			</div>
@@ -104,15 +107,14 @@
 					<h3 class='selectable readable-background' onclick='toggleCreatorTabs(event, "watermark")'>Watermark</h3>
 					<h3 class='selectable readable-background' onclick='toggleCreatorTabs(event, "bottomInfo")'>Collector</h3>
 					<h3 class='selectable readable-background' onclick='toggleCreatorTabs(event, "import")'>Import/Save</h3>
-					<h3 class='selectable readable-background' onclick='toggleCreatorTabs(event, "tutorial"); loadTutorialVideo();'>Tutorial</h3>
 				</div>
-				<div id='creator-menu-sections' class='margin-bottom'>
+				<div id='creator-menu-sections'>
 					<div id='creator-menu-frame'>
-						<div class='readable-background margin-bottom padding'>
-							<h5 class='margin-bottom padding input-description'>
-								Select a Frame Group and a Frame Pack, or type to search. Then you may Load the selected Frame Version (loading the frame version configures text placement, art size, etc...)</h5>
-							<div class='input-grid margin-bottom'>
-								<select id='selectFrameGroup' onchange='loadScript("/js/frames/group" + this.value + ".js")' class='input'>
+						<section class='readable-background panel'>
+							<h4 class='panel-title'>Choose a Frame Style</h4>
+							<p class='panel-hint'>Pick a group and a pack, or search by name.</p>
+							<div class='field-grid'>
+								<label class='field'><span class='field-label'>Frame group</span><select id='selectFrameGroup' onchange='loadScript("/js/frames/group" + this.value + ".js")' class='input'>
 									<option disabled>Standard Frames</option>
 									<option value='Standard-3'>Regular</option>
 									<option value='Token-2'>Tokens</option>
@@ -132,105 +134,126 @@
 									<option value='Margin'>1/8th Inch Margin</option>
 									<option disabled>Other Games</option>
 									<option value='FleshAndBlood'>Flesh and Blood</option>
-								</select>
-								<select id='selectFramePack' onchange='loadScript("/js/frames/pack" + this.value + ".js")' class='input'></select>
-								<div class="autocomplete"><input id='frameSearch' onchange="frameSearch(this.value)" type='text' class='input' placeholder='Search Frames...'></div>
+								</select></label>
+								<label class='field'><span class='field-label'>Frame pack</span><select id='selectFramePack' onchange='loadScript("/js/frames/pack" + this.value + ".js")' class='input'></select></label>
+								<div class='field'>
+									<label class='field-label' for='frameSearch'>Or search all frames</label>
+									<div class='autocomplete'><input id='frameSearch' onchange='frameSearch(this.value)' type='text' class='input' placeholder='Search frames...'></div>
+								</div>
 							</div>
-							<div class='input-grid margin-bottom'>
-								<button id='loadFrameVersion' class='input'>Load Frame Version</button>
-							</div>
-							<h5 class='input-description margin-bottom'>Automatically load Frame Version when loading Frame Packs</h5>
-							<label class='checkbox-container input'>Auto load
-								<input id='autoLoadFrameVersion' type='checkbox' onchange='autoLoadFrameVersion();' checked>
-								<span class='checkmark'></span>
-							</label>
-							<h5 class='input-description margin-bottom margin-top'>Start every new card with this frame style (you can also change this in the Settings menu)</h5>
-							<div class='input-grid'>
-								<button class='input' onclick='saveDefaultFrame();'>Save as Default Frame</button>
-								<label class='checkbox-container input'>Include this card's frame images
-									<input id='default-frame-layers' type='checkbox' checked>
+							<div class='button-grid'>
+								<button id='loadFrameVersion' type='button' class='button'>Load Frame Version<span class='button-hint'>Apply this pack's text placement and art size</span></button>
+								<label class='checkbox-container toggle'>
+									<input id='autoLoadFrameVersion' type='checkbox' onchange='autoLoadFrameVersion();' checked>
 									<span class='checkmark'></span>
+									<span class='toggle-title'>Auto load</span>
+									<span class='toggle-hint'>Load the frame version whenever you pick a pack</span>
 								</label>
 							</div>
-						</div>
-						<div class='readable-background margin-bottom padding'>
-							<h5 class='margin-bottom padding input-description'>Select a Frame Image and a Mask, then add it to your card</h5>
-							<div class='split-grid margin-bottom'>
-								<div id='frame-picker' class='frame-picker'></div>
-								<div id='mask-picker' class='mask-picker'></div>
-							</div>
-							<div class='input-grid margin-bottom'>
-								<button id='addToFull' class='input' onclick='addFrame()'>Add Frame to Card</button>
-								<button id='addToRightHalf' class='input' onclick='addFrame([{src:"/img/frames/maskRightHalf.png", name:"Right Half"}])'>Add Frame to Card (Right Half)</button>
-							</div>
-							<h5 class='collapsible collapsed padding input-description' onclick='toggleCollapse(event);'>More options</h5>
+						</section>
+						<section class='readable-background panel'>
+							<h4 class='panel-title'>Add Frame Images</h4>
+							<p class='panel-hint'>Choose a frame image and a mask, then choose which part of the card to add it to.</p>
+							<div class='split-grid'>
 								<div>
-									<div class='input-grid margin-bottom'>
-										<button id='addToLeftHalf' class='input' onclick='addFrame([{src:"/img/frames/maskLeftHalf.png", name:"Left Half"}])'>Add Frame to Card (Left Half)</button>
-										<button id='addToMiddleThird' class='input' onclick='addFrame([{src:"/img/frames/maskMiddleThird.png", name:"Middle Third"}])'>Add Frame to Card (Middle Third)</button>
-									</div>
-									<h5 class='padding input-description'>You can now double click frames and masks to add them to the card. You can do so while holding the shift, control, or alt keys to add to the right half, left half, or middle third, respectively.</h5>
+									<h5 class='field-label'>1. Frame image</h5>
+									<div id='frame-picker' class='frame-picker'></div>
 								</div>
-							<h5 id='selectedPreview' class='padding input-description'>(Selected: White Frame, No Mask)</h5>
-						</div>
-						<div class='readable-background padding margin-bottom'>
-							<h5 class='margin-bottom padding input-description'>Drag to reorder frame images</h5>
-							<div id='frame-list' class='frame-list margin-bottom'></div>
-							<h5 class='padding input-description'>You may also click to edit opacity, position, size, and more</h5>
-						</div>
-						<div class='readable-background padding margin-bottom'>
-							<h5 class='margin-bottom padding input-description'>Upload custom frame images</h5>
-							<div class='input-grid'>
-								<div class='padding drop-area'>
-						            <h5 class='margin-bottom padding input-description'>Drag and drop</h5>
-						            <input type='file' multiple accept='.png, .svg, .jpg, .jpeg, .bmp' placeholder='File Upload' class='input' oninput='uploadFiles(event.target.files, uploadFrameOption);' data-dropFunction='uploadFrameOption' data-otherParams=''>
-						        </div>
-						        <div>
-									<input type='url' placeholder='Via URL' class='input' onchange='imageURL(this.value, uploadFrameOption);'>
+								<div>
+									<h5 class='field-label'>2. Mask</h5>
+									<div id='mask-picker' class='mask-picker'></div>
 								</div>
 							</div>
-						</div>
-						<div class='readable-background padding'>
-							<h5 class='input-description margin-bottom'>Rounded Corners (When Downloaded)</h5>
-							<label class='checkbox-container input margin-bottom'>Rounded Corners
-								<input id='rounded-corners' checked="true" type='checkbox' onchange='setRoundedCorners(this.checked);'>
-								<span class='checkmark'></span>
-							</label>
-							<h5 class='input-description margin-bottom'>Show guidelines for text, art, watermark, and set symbols</h5>
-							<label class='checkbox-container input margin-bottom'>Guidelines
-								<input id='show-guidelines' type='checkbox' onchange='drawCard();'>
-								<span class='checkmark'></span>
-							</label>
-							<h5 class='input-description margin-bottom'>Highlight transparencies in card</h5>
-							<label class='checkbox-container input'>Transparencies
-								<input id='highlight-transparencies' type='checkbox' onchange='toggleCardBackgroundColor(this.checked);'>
-								<span class='checkmark'></span>
-							</label>
-						</div>
+							<h5 class='field-label'>3. Add to card <span id='selectedPreview'>(Selected: White Frame, No Mask)</span></h5>
+							<div class='button-grid'>
+								<button id='addToFull' type='button' class='button button-primary' onclick='addFrame()'>Whole Card<span class='button-hint'>Or double-click a frame or mask</span></button>
+								<button id='addToLeftHalf' type='button' class='button' onclick='addFrame([{src:"/img/frames/maskLeftHalf.png", name:"Left Half"}])'>Left Half<span class='button-hint'>Ctrl + double-click</span></button>
+								<button id='addToRightHalf' type='button' class='button' onclick='addFrame([{src:"/img/frames/maskRightHalf.png", name:"Right Half"}])'>Right Half<span class='button-hint'>Shift + double-click</span></button>
+								<button id='addToMiddleThird' type='button' class='button' onclick='addFrame([{src:"/img/frames/maskMiddleThird.png", name:"Middle Third"}])'>Middle Third<span class='button-hint'>Alt + double-click</span></button>
+							</div>
+						</section>
+						<section class='readable-background panel'>
+							<h4 class='panel-title'>Frame Layers</h4>
+							<p class='panel-hint'>Drag to reorder. Click a layer to edit its opacity, position, size, and more.</p>
+							<div id='frame-list' class='frame-list'></div>
+						</section>
+						<section class='readable-background panel'>
+							<h4 class='panel-title'>Upload Custom Frames</h4>
+							<div class='subpanel-grid'>
+								<div class='field drop-area'>
+									<span class='field-label'>Drop files here, or browse</span>
+									<input type='file' multiple accept='.png, .svg, .jpg, .jpeg, .bmp' aria-label='Upload frame images' class='input' oninput='uploadFiles(event.target.files, uploadFrameOption);' data-dropFunction='uploadFrameOption' data-otherParams=''>
+								</div>
+								<label class='field'><span class='field-label'>Image URL</span><input type='url' placeholder='https://...' class='input' onchange='imageURL(this.value, uploadFrameOption);'></label>
+							</div>
+						</section>
+						<section class='readable-background panel'>
+							<h4 class='panel-title'>Display Options</h4>
+							<div class='option-grid'>
+								<label class='checkbox-container toggle'>
+									<input id='rounded-corners' type='checkbox' checked onchange='setRoundedCorners(this.checked);'>
+									<span class='checkmark'></span>
+									<span class='toggle-title'>Rounded corners</span>
+									<span class='toggle-hint'>Round the corners of the downloaded card</span>
+								</label>
+								<label class='checkbox-container toggle'>
+									<input id='show-guidelines' type='checkbox' onchange='drawCard();'>
+									<span class='checkmark'></span>
+									<span class='toggle-title'>Guidelines</span>
+									<span class='toggle-hint'>Outline the text, art, watermark, and set symbol areas</span>
+								</label>
+								<label class='checkbox-container toggle'>
+									<input id='highlight-transparencies' type='checkbox' onchange='toggleCardBackgroundColor(this.checked);'>
+									<span class='checkmark'></span>
+									<span class='toggle-title'>Highlight transparencies</span>
+									<span class='toggle-hint'>Show see-through areas in pink</span>
+								</label>
+							</div>
+						</section>
+						<section class='readable-background panel'>
+							<h4 class='panel-title'>Default Frame</h4>
+							<p class='panel-hint'>Start every new card with this frame style. You can also change this in Settings.</p>
+							<div class='button-grid'>
+								<button type='button' class='button' onclick='saveDefaultFrame();'>Save as Default Frame</button>
+								<label class='checkbox-container toggle'>
+									<input id='default-frame-layers' type='checkbox' checked>
+									<span class='checkmark'></span>
+									<span class='toggle-title'>Include frame images</span>
+									<span class='toggle-hint'>Also start with this card's frame layers</span>
+								</label>
+							</div>
+						</section>
 					</div>
 					<div id='creator-menu-text' class='hidden'>
-						<div class='readable-background padding margin-bottom'>
-							<h5 class='margin-bottom padding input-description'>Select a text area to edit</h5>
-							<div id='text-options' class='input-grid'></div>
-						</div>
-						<div class='readable-background padding margin-bottom'>
-							<h5 class='margin-bottom padding input-description'>Enter card text</h5>
-							<textarea id='text-editor' class='input margin-bottom' oninput='textEdited();'></textarea>
-							<div class='padding input-grid'>
-								<button class='input' onclick="toggleTextTag('i');">Italic</button>
-								<button class='input' onclick="toggleTextTag('bold');">Bold</button>
+						<section class='readable-background panel'>
+							<h4 class='panel-title'>Text Area</h4>
+							<p class='panel-hint'>Choose which part of the card to edit.</p>
+							<div id='text-options' class='button-grid'></div>
+						</section>
+						<section class='readable-background panel'>
+							<h4 class='panel-title'>Edit Text</h4>
+							<textarea id='text-editor' class='input' aria-label='Card text' oninput='textEdited();'></textarea>
+							<div class='button-grid'>
+								<button type='button' class='button' onclick="toggleTextTag('i');">Italic</button>
+								<button type='button' class='button' onclick="toggleTextTag('bold');">Bold</button>
+								<button type='button' class='button' onclick='textboxEditor();'>Edit Bounds<span class='button-hint'>Position and size of this text area</span></button>
 							</div>
-							<h5 class='margin-bottom padding input-description'>Edit the placement and size of the selected textbox</h5>
-							<button class='input' onclick='textboxEditor();'>Edit Bounds</button>
-							<h5 class='margin-bottom padding input-description'>Adjust font size</h5>
-							<input id="text-editor-font-size" class="input" type="number" placeholder="0" value="0" step="1" oninput="fontSizedEdited();">
-						</div>
-						<div class='readable-background padding margin-bottom'>
-							<h5 class='collapsible collapsed padding input-description' onclick='toggleCollapse(event);'>
-								Text Code / Mana Symbol Code Reference
-							</h5>
-							<div class='padding'>
-								<h5 class='margin-top'>Text Codes:</h5>
+							<div class='field-grid'>
+								<label class='field'><span class='field-label'>Font size adjustment (px)</span><input id='text-editor-font-size' class='input' type='number' placeholder='0' value='0' step='1' oninput='fontSizedEdited();'></label>
+								<label class='checkbox-container toggle'>
+									<input id='hide-reminder-text' type='checkbox' onchange='textEdited();'>
+									<span class='checkmark'></span>
+									<span class='toggle-title'>Hide reminder text</span>
+									<span class='toggle-hint'>Leave out text in (parentheses)</span>
+								</label>
+							</div>
+						</section>
+						<section class='readable-background panel'>
+							<h4 class='panel-title'>Text &amp; Mana Symbol Codes</h4>
+							<p class='panel-hint'>Type these codes into the text editor to add symbols and formatting.</p>
+							<h5 class='collapsible collapsed' onclick='toggleCollapse(event);'>Show all codes</h5>
+							<div>
+								<h5 class='field-label'>Text codes</h5>
 								<div class='text-codes margin-bottom padding'>
 									<h5>Code</h5><h5>Result</h5>
 									<h5>{cardname}</h5><h5>Inserts the name of the card (or use a tilde: ~)</h5>
@@ -265,7 +288,7 @@
 									<h5>{roll___}</h5><h5>Used for dice-rolling cards (like from AFR) - whatever you fill in for '___' will be bolded, and alternating paragraphs will be shaded.</h5>
 									<h5>Notes</h5><h5>For colors, you may use HTML color codes (ie 'green'), hex color codes (ie '#00FF00'), or rgb (ie 'rgb(0,255,0)'')</h5>
 								</div>
-								<h5>Mana Symbol Codes:</h5>
+								<h5 class='field-label'>Mana symbol codes</h5>
 								<div class='text-codes padding'>
 									<h5>Code</h5><h5>Result</h5>
 									<h5>{1}, {2}... {20}</h5><h5>Generic mana (works for numbers 1 through 20)</h5>
@@ -285,505 +308,456 @@
 									<h5>Notes</h5><h5>Hybrid/Phyrexian mana only works with WUBRG</h5>
 								</div>
 							</div>
-						</div>
-						<div class='readable-background padding margin-bottom'>
-							<label class='checkbox-container input'>Hide reminder text
-								<input id='hide-reminder-text' type='checkbox' onchange='textEdited();'>
-								<span class='checkmark'></span>
-							</label>
-						</div>
-						<div class='readable-background padding'>
-							<h5 class='padding input-description'>Add a textbox to your card</h5>
-							<div class='padding input-grid'>
-								<button class='input' onclick='addTextbox("Nickname");'>Nickname</button>
-								<button class='input' onclick='addTextbox("Power/Toughness");'>Power/Toughness</button>
-								<button class='input' onclick='addTextbox("DateStamp");'>Date Stamp</button>
+						</section>
+						<section class='readable-background panel'>
+							<h4 class='panel-title'>Add a Text Area</h4>
+							<div class='button-grid'>
+								<button type='button' class='button' onclick='addTextbox("Nickname");'>Nickname</button>
+								<button type='button' class='button' onclick='addTextbox("Power/Toughness");'>Power/Toughness</button>
+								<button type='button' class='button' onclick='addTextbox("DateStamp");'>Date Stamp</button>
 							</div>
-						</div>
+						</section>
 					</div>
 					<div id='creator-menu-art' class='hidden'>
-						<div class='readable-background padding margin-bottom'>
-							<h5 class='margin-bottom padding input-description'>Choose/upload your art</h5>
-							<div class='input-grid margin-bottom'>
-								<div class='padding drop-area'>
-						            <h5 class='margin-bottom padding input-description'>Drag and drop</h5>
-						            <input type='file' multiple accept='.png, .svg, .jpg, .jpeg, .bmp' placeholder='File Upload' class='input' oninput='uploadFiles(event.target.files, uploadArt, document.querySelector("#art-update-autofit").checked ? "autoFit" : "");' data-dropFunction='uploadArt' data-otherParams='autoFit'>
-						        </div>
-						        <div>
-									<input type='url' placeholder='Via URL' class='input' onchange='uploadArt(this.value, document.querySelector("#art-update-autofit").checked ? "autoFit" : "");'>
-									<h5 class='input-description margin-bottom'></h5>
-										<label class='checkbox-container input'>Autofit when setting art
-											<input id='art-update-autofit' type='checkbox' onchange='setAutofit();'>
-											<span class='checkmark'></span>
-										</label>
+						<section class='readable-background panel'>
+							<h4 class='panel-title'>Choose Art</h4>
+							<div class='subpanel-grid'>
+								<div class='subpanel'>
+									<h5 class='subpanel-title'>Use your own image</h5>
+									<div class='field drop-area'>
+										<span class='field-label'>Drop files here, or browse</span>
+										<input type='file' multiple accept='.png, .svg, .jpg, .jpeg, .bmp' aria-label='Upload art' class='input' oninput='uploadFiles(event.target.files, uploadArt, document.querySelector("#art-update-autofit").checked ? "autoFit" : "");' data-dropFunction='uploadArt' data-otherParams='autoFit'>
+									</div>
+									<label class='field'><span class='field-label'>Image URL</span><input type='url' placeholder='https://...' class='input' onchange='uploadArt(this.value, document.querySelector("#art-update-autofit").checked ? "autoFit" : "");'></label>
+								</div>
+								<div class='subpanel'>
+									<h5 class='subpanel-title'>Use art from a real card</h5>
+									<label class='field'><span class='field-label'>Card name</span><input id='art-name' type='text' placeholder='Enter a card name' class='input' onchange="fetchScryfallData(this.value, artFromScryfall, 'art');"></label>
+									<label class='field'><span class='field-label'>Art version</span><select class='input' id='art-index' onchange='changeArtIndex();'></select></label>
 								</div>
 							</div>
-							<h5 class='margin-bottom padding input-description'>Or enter a card name</h5>
-							<input id='art-name' type='text' placeholder='Enter Card Name' class='input margin-bottom' onchange="fetchScryfallData(this.value, artFromScryfall, 'art');">
-							<h5 class='padding margin-bottom input-description'>Select a specific card art to load</h5>
-							<select class='input margin-bottom' id='art-index' onchange='changeArtIndex();'></select>
-							<h5 class='margin-bottom padding input-description'>And credit the artist</h5>
-							<div class='input-grid'>
-								<input id='art-artist' type='text' class='input' oninput='artistEdited(this.value);' placeholder='Artist'>
+							<div class='field-grid'>
+								<label class='field'><span class='field-label'>Artist credit (needed to download)</span><input id='art-artist' type='text' class='input' oninput='artistEdited(this.value);' placeholder='Artist'></label>
+								<label class='checkbox-container toggle'>
+									<input id='art-update-autofit' type='checkbox' onchange='setAutofit();'>
+									<span class='checkmark'></span>
+									<span class='toggle-title'>Autofit new art</span>
+									<span class='toggle-hint'>Scale art to fill the frame when you add it</span>
+								</label>
 							</div>
-						</div>
-						<div class='readable-background padding margin-bottom'>
-							<h5 class='margin-bottom padding input-description'>Position/scale your art (X, Y, Scale, Rotation)<br>Art is now visually adjustable! Click and drag anywhere on the card to move your art around. Hold shift while doing so to scale, or control to rotate.</h5>
-							<div class='input-grid margin-bottom'>
-								<input id='art-x' type='number' class='input' oninput='artEdited();' value=0>
-								<input id='art-y' type='number' class='input' oninput='artEdited();' value=0>
-								<input id='art-zoom' type='number' class='input' oninput='artEdited();' value=100 step=0.1 min=0>
-								<input id='art-rotate' type='number' class='input' oninput='artEdited();' value=0 step=1 min=0 max=360>
+						</section>
+						<section class='readable-background panel'>
+							<h4 class='panel-title'>Position &amp; Size</h4>
+							<p class='panel-hint'>Drag the card preview to move the art. Hold Shift while dragging to scale it, or Ctrl to rotate it.</p>
+							<div class='field-grid'>
+								<label class='field'><span class='field-label'>X position (px)</span><input id='art-x' type='number' class='input' oninput='artEdited();' value='0'></label>
+								<label class='field'><span class='field-label'>Y position (px)</span><input id='art-y' type='number' class='input' oninput='artEdited();' value='0'></label>
+								<label class='field'><span class='field-label'>Scale (%)</span><input id='art-zoom' type='number' class='input' oninput='artEdited();' value='100' step='0.1' min='0'></label>
+								<label class='field'><span class='field-label'>Rotation (&deg;)</span><input id='art-rotate' type='number' class='input' oninput='artEdited();' value='0' step='1' min='0' max='360'></label>
 							</div>
-							<div class='input-grid'>
-								<button class='input' onclick='autoFitArt();'>Auto Fit Art</button>
+							<div class='button-grid'>
+								<button type='button' class='button' onclick='autoFitArt();'>Auto Fit Art<span class='button-hint'>Fill the frame's art area</span></button>
+								<button type='button' class='button button-danger' onclick='uploadArt(blank.src);'>Remove Art<span class='button-hint'>Make the art blank</span></button>
+								<label class='checkbox-container toggle'>
+									<input id='show-guidelines-2' type='checkbox' onchange='drawCard();'>
+									<span class='checkmark'></span>
+									<span class='toggle-title'>Guidelines</span>
+									<span class='toggle-hint'>Outline the areas of the card</span>
+								</label>
 							</div>
-						</div>
-						<div class='readable-background padding margin-bottom'>
-							<h5 class='input-description margin-bottom'>Make the art grayscale</h5>
-							<label class='checkbox-container input'>Grayscale
-								<input id='grayscale-art' type='checkbox' onchange='drawCard();'>
-								<span class='checkmark'></span>
-							</label>
-						</div>
-						<div class='readable-background padding margin-bottom'>
-							<h5 class='padding margin-bottom input-description'>Clears the art, making it blank</h5>
-							<button class='input margin-bottom' onclick='uploadArt(blank.src);'>Remove Art</button>
-						</div>
-						<div class='readable-background padding'>
-							<h5 class='input-description margin-bottom'>Show guidelines for text, art, watermark, and set symbols</h5>
-							<label class='checkbox-container input'>Guidelines
-								<input id='show-guidelines-2' type='checkbox' onchange='drawCard();'>
-								<span class='checkmark'></span>
-							</label>
-						</div>
+						</section>
 					</div>
 					<div id='creator-menu-setSymbol' class='hidden'>
-						<div class='readable-background padding margin-bottom'>
-							<h5 class='margin-bottom padding input-description'>Choose/upload your set symbol</h5>
-							<div class='input-grid margin-bottom'>
-								<div class='padding drop-area'>
-						            <h5 class='margin-bottom padding input-description'>Drag and drop</h5>
-						            <input type='file' multiple accept='.png, .svg, .jpg, .jpeg, .bmp' placeholder='File Upload' class='input' oninput='uploadFiles(event.target.files, uploadSetSymbol, "resetSetSymbol");' data-dropFunction='uploadSetSymbol' data-otherParams='resetSetSymbol'>
-						        </div>
-						        <div>
-									<input type='url' placeholder='Via URL' class='input' onchange='imageURL(this.value, uploadSetSymbol, "resetSetSymbol");'>
+						<section class='readable-background panel'>
+							<h4 class='panel-title'>Choose a Set Symbol</h4>
+							<div class='subpanel-grid'>
+								<div class='subpanel'>
+									<h5 class='subpanel-title'>Use a real set</h5>
+									<div class='field-grid'>
+										<label class='field'><span class='field-label'>Set code</span><input id='set-symbol-code' type='text' placeholder='e.g. MH3' class='input' onchange='fetchSetSymbol();'></label>
+										<label class='field'><span class='field-label'>Rarity</span><input id='set-symbol-rarity' type='text' placeholder='C, U, R, or M' class='input' onchange='fetchSetSymbol();'></label>
+									</div>
+									<label class='field'><span class='field-label'>Symbol source</span><select id='set-symbol-source' class='input' onchange='fetchSetSymbol();'>
+										<option value='cardconjurer'>CardConjurer</option>
+										<option value='gatherer'>Gatherer</option>
+										<option value='hexproof'>Hexproof.io</option>
+									</select></label>
+								</div>
+								<div class='subpanel'>
+									<h5 class='subpanel-title'>Use your own image</h5>
+									<div class='field drop-area'>
+										<span class='field-label'>Drop files here, or browse</span>
+										<input type='file' multiple accept='.png, .svg, .jpg, .jpeg, .bmp' aria-label='Upload a set symbol' class='input' oninput='uploadFiles(event.target.files, uploadSetSymbol, "resetSetSymbol");' data-dropFunction='uploadSetSymbol' data-otherParams='resetSetSymbol'>
+									</div>
+									<label class='field'><span class='field-label'>Image URL</span><input type='url' placeholder='https://...' class='input' onchange='imageURL(this.value, uploadSetSymbol, "resetSetSymbol");'></label>
 								</div>
 							</div>
-							<h5 class='margin-bottom padding input-description'>Or enter a set code/rarity</h5>
-							<div class='input-grid margin-bottom'>
-								<input id='set-symbol-code' type='text' placeholder='Set Code' class='input' onchange='fetchSetSymbol();'>
-								<input id='set-symbol-rarity' type='text' placeholder='Rarity' class='input' onchange='fetchSetSymbol();'>
+							<h5 class='collapsible collapsed' onclick='toggleCollapse(event);'>How to find set codes</h5>
+							<div>
+								<p class='panel-hint'>Set codes are the short letter and number combinations that represent sets. For sets released after 2015, the code is in the lower left corner of the card. Older sets may use a different code depending on your use:</p>
+								<p class='panel-hint'>Set symbols use the codes from <a class='underline' href='https://scryfall.com/sets' target='_blank'>Scryfall</a>.</p>
+								<p class='panel-hint'>Watermarks use the codes from <a class='underline' href='https://keyrune.andrewgioia.com/icons.html' target='_blank'>Keyrune</a>.</p>
 							</div>
-							<h5 class='margin-bottom padding input-description'>Load set symbols from:</h5>
-							<div class='input-grid margin-bottom'>
-								<select id='set-symbol-source' class='input' onchange='fetchSetSymbol();'>
-									<option value='cardconjurer'>CardConjurer</option>
-									<option value='gatherer'>Gatherer</option>
-									<option value='hexproof'>Hexproof.io</option>
-								</select>
+						</section>
+						<section class='readable-background panel'>
+							<h4 class='panel-title'>Position &amp; Size</h4>
+							<div class='field-grid'>
+								<label class='field'><span class='field-label'>X position (px)</span><input id='setSymbol-x' type='number' class='input' oninput='setSymbolEdited();' value='0'></label>
+								<label class='field'><span class='field-label'>Y position (px)</span><input id='setSymbol-y' type='number' class='input' oninput='setSymbolEdited();' value='0'></label>
+								<label class='field'><span class='field-label'>Scale (%)</span><input id='setSymbol-zoom' type='number' class='input' oninput='setSymbolEdited();' value='100' step='0.1' min='0'></label>
 							</div>
-							<h5 class='collapsible collapsed padding input-description' onclick='toggleCollapse(event);'>
-								How to find set codes
-							</h5>
-							<div class='padding'>
-								<h5 class='margin-top'>Set codes are the two-three character combinations that represent sets. For sets released after 2015, the three-character set code can be found in the lower left hand corner.</h5>
-								<h5 class='margin-top'>For older sets, the code may be different depending on your use:</h5>
-								<p class='margin-top padding'>Set symbol images are named using the same codes as used in <a class='underline' href='https://scryfall.com/sets' target='_blank'>Scryfall</a>.</p>
-								<p class='padding'>For watermarks, please reference <a class='underline' href='https://keyrune.andrewgioia.com/icons.html' target='_blank'>Keyrune</a>.</p>
+							<div class='button-grid'>
+								<button type='button' class='button' onclick='resetSetSymbol();'>Reset Position &amp; Size<span class='button-hint'>Fit the symbol to the frame</span></button>
+								<button type='button' class='button button-danger' onclick='uploadSetSymbol(blank.src);'>Remove Set Symbol<span class='button-hint'>Make the set symbol blank</span></button>
 							</div>
-						</div>
-						<div class='readable-background padding margin-bottom'>
-							<h5 class='margin-bottom padding input-description'>Position/scale your Set Symbol (X, Y, Scale)</h5>
-							<div class='input-grid margin-bottom'>
-								<input id='setSymbol-x' type='number' class='input' oninput='setSymbolEdited();' value=0>
-								<input id='setSymbol-y' type='number' class='input' oninput='setSymbolEdited();' value=0>
-								<input id='setSymbol-zoom' type='number' class='input' oninput='setSymbolEdited();' value=100 step=0.1 min=0>
+						</section>
+						<section class='readable-background panel'>
+							<h4 class='panel-title'>Keep Between Cards</h4>
+							<div class='option-grid'>
+								<label class='checkbox-container toggle'>
+									<input id='lockSetSymbolCode' type='checkbox' onchange='lockSetSymbolCode();'>
+									<span class='checkmark'></span>
+									<span class='toggle-title'>Lock set symbol code</span>
+									<span class='toggle-hint'>Keep this code after reloading or importing</span>
+								</label>
+								<label class='checkbox-container toggle'>
+									<input id='lockSetSymbolURL' type='checkbox' onchange='lockSetSymbolURL();'>
+									<span class='checkmark'></span>
+									<span class='toggle-title'>Lock set symbol URL</span>
+									<span class='toggle-hint'>Keep this image after reloading or importing</span>
+								</label>
 							</div>
-							<div class='input-grid'>
-								<button class='input' onclick='resetSetSymbol();'>Reset Set Symbol</button>
+						</section>
+						<section class='readable-background panel'>
+							<h4 class='panel-title'>Default Set Symbol</h4>
+							<p class='panel-hint'>Use this symbol, position, and scale for every card of a rarity. You can also change this in Settings.</p>
+							<div class='field-grid field-grid-end'>
+								<label class='field'><span class='field-label'>For cards of this rarity</span><select id='default-symbol-rarity' class='input'></select></label>
+								<button type='button' class='button' onclick='saveDefaultSetSymbol();'>Save as Default Set Symbol</button>
 							</div>
-						</div>
-						<div class='readable-background padding margin-bottom'>
-							<h5 class='margin-bottom padding input-description'>Use this symbol, position, and scale by default for every card of a rarity (you can also change this in the Settings menu)</h5>
-							<div class='input-grid'>
-								<select id='default-symbol-rarity' class='input'></select>
-								<button class='input' onclick='saveDefaultSetSymbol();'>Save as Default Set Symbol</button>
-							</div>
-						</div>
-						<div class='readable-background padding margin-bottom'>
-							<h5 class='padding margin-bottom input-description'>Clears the Set Symbol, making it blank</h5>
-							<button class='input margin-bottom' onclick='uploadSetSymbol(blank.src);'>Remove Set Symbol</button>
-						</div>
-						<div class='readable-background padding'>
-							<h5 class='input-description margin-bottom'>Lock the set symbol code (saves between reloads)</h5>
-							<label class='checkbox-container input margin-bottom'>Lock set symbol code
-								<input id='lockSetSymbolCode' type='checkbox' onchange='lockSetSymbolCode();'>
-								<span class='checkmark'></span>
-							</label>
-							<h5 class='input-description margin-bottom'>Lock the set symbol URL (saves between reloads)</h5>
-							<label class='checkbox-container input'>Lock set symbol URL
-								<input id='lockSetSymbolURL' type='checkbox' onchange='lockSetSymbolURL();'>
-								<span class='checkmark'></span>
-							</label>
-						</div>
+						</section>
 					</div>
 					<div id='creator-menu-watermark' class='hidden'>
-					<div class='readable-background padding margin-bottom'>
-							<h5 class='margin-bottom padding input-description'>Choose/upload your watermark</h5>
-							<div class='input-grid'>
-								<div class='padding drop-area'>
-						            <h5 class='margin-bottom padding input-description'>Drag and drop</h5>
-						            <input type='file' multiple accept='.png, .svg, .jpg, .jpeg, .bmp' placeholder='File Upload' class='input' oninput='uploadFiles(event.target.files, uploadWatermark, "resetWatermark");' data-dropFunction='uploadWatermark' data-otherParams='resetWatermark'>
-						        </div>
-						        <div>
-									<input type='url' placeholder='Via URL' class='input margin-bottom' onchange='imageURL(this.value, uploadWatermark, "resetWatermark");'>
-									<input type='text' placeholder='Via Set Code' class='input' onchange='getSetSymbolWatermark(this.value);'>
+						<section class='readable-background panel'>
+							<h4 class='panel-title'>Choose a Watermark</h4>
+							<div class='subpanel-grid'>
+								<div class='subpanel'>
+									<h5 class='subpanel-title'>Use a built-in watermark</h5>
+									<label class='field'><span class='field-label'>Lore watermark</span><select class='input' onchange='getSetSymbolWatermark(fixUri(this.value));'>
+										<option disabled selected='selected'>None</option>
+										<option disabled>General</option>
+										<option value="/img/watermarks/planeswalker.svg">Planeswalker</option>
+										<option value="/img/watermarks/desparked-planeswalker.svg">Desparked Planeswalker</option>
+										<option value="/img/watermarks/misc-star.svg">DCI Star</option>
+										<option value="/img/watermarks/misc-dci.svg">DCI Logo</option>
+										<option disabled>Monocolors</option>
+										<option value="/img/watermarks/w.svg">White</option>
+										<option value="/img/watermarks/u.svg">Blue</option>
+										<option value="/img/watermarks/b.svg">Black</option>
+										<option value="/img/watermarks/r.svg">Red</option>
+										<option value="/img/watermarks/g.svg">Green</option>
+										<option disabled>Mechanics</option>
+										<option value="/img/watermarks/ability-foretell.svg">Foretell</option>
+										<option disabled>Phyrexian/Mirrodin</option>
+										<option value="/img/watermarks/phyrexian.svg">Phyrexian</option>
+										<option value="/img/watermarks/mirran.svg">Mirran</option>
+										<option disabled>Guilds (Ravnica)</option>
+										<option value="/img/watermarks/guild-azorius.svg">Azorius</option>
+										<option value="/img/watermarks/guild-dimir.svg">Dimir</option>
+										<option value="/img/watermarks/guild-rakdos.svg">Rakdos</option>
+										<option value="/img/watermarks/guild-gruul.svg">Gruul</option>
+										<option value="/img/watermarks/guild-selesnya.svg">Selesnya</option>
+										<option value="/img/watermarks/guild-orzhov.svg">Orzhov</option>
+										<option value="/img/watermarks/guild-izzet.svg">Izzet</option>
+										<option value="/img/watermarks/guild-golgari.svg">Golgari</option>
+										<option value="/img/watermarks/guild-boros.svg">Boros</option>
+										<option value="/img/watermarks/guild-simic.svg">Simic</option>
+										<option disabled>Schools (Strixhaven)</option>
+										<option value="/img/watermarks/school-silverquill.svg">Silverquill</option>
+										<option value="/img/watermarks/school-prismari.svg">Prismari</option>
+										<option value="/img/watermarks/school-witherbloom.svg">Witherbloom</option>
+										<option value="/img/watermarks/school-lorehold.svg">Lorehold</option>
+										<option value="/img/watermarks/school-quandrix.svg">Quandrix</option>
+										<option disabled>Families (New Capenna)</option>
+										<option value="/img/watermarks/family-brokers.svg">Brokers</option>
+										<option value="/img/watermarks/family-obscura.svg">Obscura</option>
+										<option value="/img/watermarks/family-maestros.svg">Maestros</option>
+										<option value="/img/watermarks/family-riveteers.svg">Riveteers</option>
+										<option value="/img/watermarks/family-cabaretti.svg">Cabaretti</option>
+										<option disabled>Clans (Tarkir - Old Timeline)</option>
+										<option value="/img/watermarks/clan-abzan.svg">Abzan</option>
+										<option value="/img/watermarks/clan-jeskai.svg">Jeskai</option>
+										<option value="/img/watermarks/clan-sultai.svg">Sultai</option>
+										<option value="/img/watermarks/clan-mardu.svg">Mardu</option>
+										<option value="/img/watermarks/clan-temur.svg">Temur</option>
+										<option disabled>Clans (Tarkir - New Timeline)</option>
+										<option value="/img/watermarks/clan-ojutai.svg">Ojutai</option>
+										<option value="/img/watermarks/clan-silumgar.svg">Silumgar</option>
+										<option value="/img/watermarks/clan-kolaghan.svg">Kolaghan</option>
+										<option value="/img/watermarks/clan-atarka.svg">Atarka</option>
+										<option value="/img/watermarks/clan-dromoka.svg">Dromoka</option>
+										<option disabled>Poleis (Theros)</option>
+										<option value="/img/watermarks/polis-akros.svg">Akros</option>
+										<option value="/img/watermarks/polis-meletis.svg">Meletis</option>
+										<option value="/img/watermarks/polis-setessa.svg">Setessa</option>
+										<option disabled>Unstable Factions (Bablovia)</option>
+										<option value="/img/watermarks/faction-order-of-the-widget.svg">Order of the Widget</option>
+										<option value="/img/watermarks/faction-agents-of-sneak.svg">Agents of S.N.E.A.K.</option>
+										<option value="/img/watermarks/faction-league-of-dastardly-doom.svg">League of Dastardly Doom</option>
+										<option value="/img/watermarks/faction-goblin-explosioneers.svg">Goblin Explosioneers</option>
+										<option value="/img/watermarks/faction-crossbreed-labs.svg">Crossbreed Labs</option>
+										<option disabled>Custom</option>
+										<option value="/img/watermarks/purple.svg">Purple Mana</option>
+									</select></label>
+									<label class='field'><span class='field-label'>Or a set code</span><input type='text' placeholder='e.g. MH3' class='input' onchange='getSetSymbolWatermark(this.value);'></label>
+								</div>
+								<div class='subpanel'>
+									<h5 class='subpanel-title'>Use your own image</h5>
+									<div class='field drop-area'>
+										<span class='field-label'>Drop files here, or browse</span>
+										<input type='file' multiple accept='.png, .svg, .jpg, .jpeg, .bmp' aria-label='Upload a watermark' class='input' oninput='uploadFiles(event.target.files, uploadWatermark, "resetWatermark");' data-dropFunction='uploadWatermark' data-otherParams='resetWatermark'>
+									</div>
+									<label class='field'><span class='field-label'>Image URL</span><input type='url' placeholder='https://...' class='input' onchange='imageURL(this.value, uploadWatermark, "resetWatermark");'></label>
 								</div>
 							</div>
-							<h5 class='margin-bottom padding input-description'>Select lore-based watermarks</h5>
-							<select class='input padding margin-bottom' onchange='getSetSymbolWatermark(fixUri(this.value));'>
-								<option disabled selected='selected'>None</option>
-								<option disabled>General</option>
-								<option value="/img/watermarks/planeswalker.svg">Planeswalker</option>
-								<option value="/img/watermarks/desparked-planeswalker.svg">Desparked Planeswalker</option>
-								<option value="/img/watermarks/misc-star.svg">DCI Star</option>
-								<option value="/img/watermarks/misc-dci.svg">DCI Logo</option>
-								<option disabled>Monocolors</option>
-								<option value="/img/watermarks/w.svg">White</option>
-								<option value="/img/watermarks/u.svg">Blue</option>
-								<option value="/img/watermarks/b.svg">Black</option>
-								<option value="/img/watermarks/r.svg">Red</option>
-								<option value="/img/watermarks/g.svg">Green</option>
-								<option disabled>Mechanics</option>
-								<option value="/img/watermarks/ability-foretell.svg">Foretell</option>
-								<option disabled>Phyrexian/Mirrodin</option>
-								<option value="/img/watermarks/phyrexian.svg">Phyrexian</option>
-								<option value="/img/watermarks/mirran.svg">Mirran</option>
-								<option disabled>Guilds (Ravnica)</option>
-								<option value="/img/watermarks/guild-azorius.svg">Azorius</option>
-								<option value="/img/watermarks/guild-dimir.svg">Dimir</option>
-								<option value="/img/watermarks/guild-rakdos.svg">Rakdos</option>
-								<option value="/img/watermarks/guild-gruul.svg">Gruul</option>
-								<option value="/img/watermarks/guild-selesnya.svg">Selesnya</option>
-								<option value="/img/watermarks/guild-orzhov.svg">Orzhov</option>
-								<option value="/img/watermarks/guild-izzet.svg">Izzet</option>
-								<option value="/img/watermarks/guild-golgari.svg">Golgari</option>
-								<option value="/img/watermarks/guild-boros.svg">Boros</option>
-								<option value="/img/watermarks/guild-simic.svg">Simic</option>
-								<option disabled>Schools (Strixhaven)</option>
-								<option value="/img/watermarks/school-silverquill.svg">Silverquill</option>
-								<option value="/img/watermarks/school-prismari.svg">Prismari</option>
-								<option value="/img/watermarks/school-witherbloom.svg">Witherbloom</option>
-								<option value="/img/watermarks/school-lorehold.svg">Lorehold</option>
-								<option value="/img/watermarks/school-quandrix.svg">Quandrix</option>
-								<option disabled>Families (New Capenna)</option>
-								<option value="/img/watermarks/family-brokers.svg">Brokers</option>
-								<option value="/img/watermarks/family-obscura.svg">Obscura</option>
-								<option value="/img/watermarks/family-maestros.svg">Maestros</option>
-								<option value="/img/watermarks/family-riveteers.svg">Riveteers</option>
-								<option value="/img/watermarks/family-cabaretti.svg">Cabaretti</option>
-								<option disabled>Clans (Tarkir - Old Timeline)</option>
-								<option value="/img/watermarks/clan-abzan.svg">Abzan</option>
-								<option value="/img/watermarks/clan-jeskai.svg">Jeskai</option>
-								<option value="/img/watermarks/clan-sultai.svg">Sultai</option>
-								<option value="/img/watermarks/clan-mardu.svg">Mardu</option>
-								<option value="/img/watermarks/clan-temur.svg">Temur</option>
-								<option disabled>Clans (Tarkir - New Timeline)</option>
-								<option value="/img/watermarks/clan-ojutai.svg">Ojutai</option>
-								<option value="/img/watermarks/clan-silumgar.svg">Silumgar</option>
-								<option value="/img/watermarks/clan-kolaghan.svg">Kolaghan</option>
-								<option value="/img/watermarks/clan-atarka.svg">Atarka</option>
-								<option value="/img/watermarks/clan-dromoka.svg">Dromoka</option>
-								<option disabled>Poleis (Theros)</option>
-								<option value="/img/watermarks/polis-akros.svg">Akros</option>
-								<option value="/img/watermarks/polis-meletis.svg">Meletis</option>
-								<option value="/img/watermarks/polis-setessa.svg">Setessa</option>
-								<option disabled>Unstable Factions (Bablovia)</option>
-								<option value="/img/watermarks/faction-order-of-the-widget.svg">Order of the Widget</option>
-								<option value="/img/watermarks/faction-agents-of-sneak.svg">Agents of S.N.E.A.K.</option>
-								<option value="/img/watermarks/faction-league-of-dastardly-doom.svg">League of Dastardly Doom</option>
-								<option value="/img/watermarks/faction-goblin-explosioneers.svg">Goblin Explosioneers</option>
-								<option value="/img/watermarks/faction-crossbreed-labs.svg">Crossbreed Labs</option>
-								<option disabled>Custome</option>
-								<option value="/img/watermarks/purple.svg">Purple Mana</option>
-							</select>
-							<h5 class='collapsible collapsed padding input-description' onclick='toggleCollapse(event);'>
-								How to find set codes
-							</h5>
-							<div class='padding'>
-								<h5 class='margin-top'>Set codes are the two-three character combinations that represent sets. For sets released after 2015, the three-character set code can be found in the lower left hand corner.</h5>
-								<h5 class='margin-top'>For older sets, the code may be different depending on your use:</h5>
-								<p class='margin-top padding'>Set symbol images are named using the same codes as used in <a class='underline' href='https://scryfall.com/sets' target='_blank'>Scryfall</a>.</p>
-								<p class='padding'>For watermarks, please reference <a class='underline' href='https://keyrune.andrewgioia.com/icons.html' target='_blank'>Keyrune</a>.</p>
+							<h5 class='collapsible collapsed' onclick='toggleCollapse(event);'>How to find set codes</h5>
+							<div>
+								<p class='panel-hint'>Set codes are the short letter and number combinations that represent sets. For sets released after 2015, the code is in the lower left corner of the card. Older sets may use a different code depending on your use:</p>
+								<p class='panel-hint'>Set symbols use the codes from <a class='underline' href='https://scryfall.com/sets' target='_blank'>Scryfall</a>.</p>
+								<p class='panel-hint'>Watermarks use the codes from <a class='underline' href='https://keyrune.andrewgioia.com/icons.html' target='_blank'>Keyrune</a>.</p>
 							</div>
-						</div>
-						<div class='readable-background padding margin-bottom'>
-							<h5 class='margin-bottom padding input-description'>Select watermark colors (left, right)</h5>
-							<div class='input-grid margin-bottom'>
-								<select class='input' id='watermark-left' onchange='watermarkLeftColor(this.value);'>
+						</section>
+						<section class='readable-background panel'>
+							<h4 class='panel-title'>Color &amp; Opacity</h4>
+							<p class='panel-hint'>Set the right color to None to use the left color everywhere.</p>
+							<div class='field-grid'>
+								<label class='field'><span class='field-label'>Left color</span><select class='input' id='watermark-left' onchange='watermarkLeftColor(this.value);'>
 									<option value="none">None</option>
-					                <option value="default">Actual Image</option>
-					                <option value="#b79d58" selected="selected">White</option>
-					                <option value="#8cacc5">Blue</option>
-					                <option value="#5e5e5e">Black</option>
-					                <option value="#c66d39">Red</option>
-					                <option value="#598c52">Green</option>
-					                <option value="#cab34d">Gold</option>
-					                <option value="#647d86">Artifact/Colorless</option>
-					                <option value="#5e5448">Land</option>
-					                <option value="#ffffff">True White</option>
-					                <option value="#000000">True Black</option>
-								</select>
-								<select class='input' id='watermark-right' onchange='watermarkRightColor(this.value);'>
+									<option value="default">Actual Image</option>
+									<option value="#b79d58" selected="selected">White</option>
+									<option value="#8cacc5">Blue</option>
+									<option value="#5e5e5e">Black</option>
+									<option value="#c66d39">Red</option>
+									<option value="#598c52">Green</option>
+									<option value="#cab34d">Gold</option>
+									<option value="#647d86">Artifact/Colorless</option>
+									<option value="#5e5448">Land</option>
+									<option value="#ffffff">True White</option>
+									<option value="#000000">True Black</option>
+								</select></label>
+								<label class='field'><span class='field-label'>Right color</span><select class='input' id='watermark-right' onchange='watermarkRightColor(this.value);'>
 									<option value="none" selected="selected">None</option>
-					                <option value="default">Actual Image</option>
-					                <option value="#b79d58">White</option>
-					                <option value="#8cacc5">Blue</option>
-					                <option value="#5e5e5e">Black</option>
-					                <option value="#c66d39">Red</option>
-					                <option value="#598c52">Green</option>
-					                <option value="#cab34d">Gold</option>
-					                <option value="#647d86">Artifact/Colorless</option>
-					                <option value="#5e5448">Land</option>
-					                <option value="#ffffff">True White</option>
-					                <option value="#000000">True Black</option>
-								</select>
+									<option value="default">Actual Image</option>
+									<option value="#b79d58">White</option>
+									<option value="#8cacc5">Blue</option>
+									<option value="#5e5e5e">Black</option>
+									<option value="#c66d39">Red</option>
+									<option value="#598c52">Green</option>
+									<option value="#cab34d">Gold</option>
+									<option value="#647d86">Artifact/Colorless</option>
+									<option value="#5e5448">Land</option>
+									<option value="#ffffff">True White</option>
+									<option value="#000000">True Black</option>
+								</select></label>
+								<label class='field'><span class='field-label'>Custom left color</span><input class='input' type='color' value='#000000' onchange='watermarkLeftColor(this.value);'></label>
+								<label class='field'><span class='field-label'>Custom right color</span><input class='input' type='color' value='#000000' onchange='watermarkRightColor(this.value);'></label>
+								<label class='field'><span class='field-label'>Opacity (%)</span><input id='watermark-opacity' type='number' class='input' oninput='watermarkEdited();' value='40' step='1' min='0' max='100'></label>
 							</div>
-							<h5 class='margin-bottom padding input-description'>Or choose them manually (left, right)</h5>
-							<div class='input-grid margin-bottom'>
-								<input class='input' type='color' placeholder='Color' value='#000000' onchange='watermarkLeftColor(this.value);'>
-								<input class='input' type='color' placeholder='Color' value='#000000' onchange='watermarkRightColor(this.value);'>
+						</section>
+						<section class='readable-background panel'>
+							<h4 class='panel-title'>Position &amp; Size</h4>
+							<div class='field-grid'>
+								<label class='field'><span class='field-label'>X position (px)</span><input id='watermark-x' type='number' class='input' oninput='watermarkEdited();' value='0'></label>
+								<label class='field'><span class='field-label'>Y position (px)</span><input id='watermark-y' type='number' class='input' oninput='watermarkEdited();' value='0'></label>
+								<label class='field'><span class='field-label'>Scale (%)</span><input id='watermark-zoom' type='number' class='input' oninput='watermarkEdited();' value='100' step='0.1' min='0'></label>
 							</div>
-							<h5 class='margin-bottom padding input-description'>And enter an opacity</h5>
-							<div class='input-grid margin-bottom'>
-								<input id='watermark-opacity' type='number' class='input' oninput='watermarkEdited();' value=40 step=1 min=0 max=100>
+							<div class='button-grid'>
+								<button type='button' class='button' onclick='resetWatermark();'>Reset Position &amp; Size<span class='button-hint'>Fit the watermark to the frame</span></button>
+								<button type='button' class='button button-danger' onclick='uploadWatermark(blank.src);'>Remove Watermark<span class='button-hint'>Make the watermark blank</span></button>
 							</div>
-						</div>
-						<div class='readable-background padding margin-bottom'>
-							<h5 class='margin-bottom padding input-description'>Position/scale your watermark (X, Y, Scale)</h5>
-							<div class='input-grid margin-bottom'>
-								<input id='watermark-x' type='number' class='input' oninput='watermarkEdited();' value=0>
-								<input id='watermark-y' type='number' class='input' oninput='watermarkEdited();' value=0>
-								<input id='watermark-zoom' type='number' class='input' oninput='watermarkEdited();' value=100 step=0.1 min=0>
-							</div>
-							<div class='input-grid'>
-								<button class='input' onclick='resetWatermark();'>Reset Watermark</button>
-							</div>
-						</div>
-						<div class='readable-background padding'>
-							<h5 class='padding margin-bottom input-description'>Clears the watermark, making it blank</h5>
-							<button class='input margin-bottom' onclick='uploadWatermark(blank.src);'>Remove Watermark</button>
-						</div>
+						</section>
 					</div>
 					<div id='creator-menu-bottomInfo' class='hidden'>
-						<div class='readable-background padding margin-bottom'>
-							<h5 class='padding margin-bottom input-description'>Enter the card number, rarity, set code, language, and artist's name</h5>
-							<div class='padding input-grid'>
-								<input id='info-number' type='text' class='input' oninput='bottomInfoEdited();' placeholder='Number' value=''>
-								<input id='info-rarity' type='text' class='input' oninput='collectorRarityEdited();' placeholder='Rarity' value='P'>
-								<input id='info-note' type='text' class='input' oninput='bottomInfoEdited();' placeholder='Note' value=''>
+						<section class='readable-background panel'>
+							<h4 class='panel-title'>Collector Info</h4>
+							<div class='field-grid'>
+								<label class='field'><span class='field-label'>Card number</span><input id='info-number' type='text' class='input' oninput='bottomInfoEdited();' placeholder='Number' value=''></label>
+								<label class='field'><span class='field-label'>Rarity</span><input id='info-rarity' type='text' class='input' oninput='collectorRarityEdited();' placeholder='Rarity' value='P'></label>
+								<label class='field'><span class='field-label'>Set code</span><input id='info-set' type='text' class='input' oninput='bottomInfoEdited();' placeholder='Set' value='MTG'></label>
+								<label class='field'><span class='field-label'>Language</span><input id='info-language' type='text' class='input' oninput='bottomInfoEdited();' placeholder='Language' value='EN'></label>
+								<label class='field'><span class='field-label'>Artist</span><input id='info-artist' type='text' class='input' oninput='artistEdited(this.value);' placeholder='Artist'></label>
+								<label class='field'><span class='field-label'>Year</span><input id='info-year' type='number' class='input' oninput='bottomInfoEdited();' placeholder='0' value='1993'></label>
+								<label class='field'><span class='field-label'>Note</span><input id='info-note' type='text' class='input' oninput='bottomInfoEdited();' placeholder='Note' value=''></label>
 							</div>
-							<div class='padding input-grid'>
-								<input id='info-set' type='text' class='input' oninput='bottomInfoEdited();' placeholder='Set' value='MTG'>
-								<input id='info-language' type='text' class='input' oninput='bottomInfoEdited();' placeholder='Language' value='EN'>
-								<input id='info-artist' type='text' class='input' oninput='artistEdited(this.value);' placeholder='Artist'>
+						</section>
+						<section class='readable-background panel'>
+							<h4 class='panel-title'>Display Options</h4>
+							<div class='option-grid'>
+								<label class='checkbox-container toggle'>
+									<input id='enableCollectorInfo' type='checkbox' checked onchange='enableCollectorInfo();'>
+									<span class='checkmark'></span>
+									<span class='toggle-title'>Show collector info</span>
+									<span class='toggle-hint'>Uncheck to leave it off the card</span>
+								</label>
+								<label class='checkbox-container toggle'>
+									<input id='enableNewCollectorStyle' type='checkbox' onchange='enableNewCollectorInfoStyle();'>
+									<span class='checkmark'></span>
+									<span class='toggle-title'>New collector info style</span>
+									<span class='toggle-hint'>Used on real cards since Phyrexia: All Will Be One</span>
+								</label>
+								<label class='checkbox-container toggle'>
+									<input id='enableImportCollectorInfo' type='checkbox' onchange='enableImportCollectorInfo();'>
+									<span class='checkmark'></span>
+									<span class='toggle-title'>Import collector info</span>
+									<span class='toggle-hint'>Fill this in when you import a real card</span>
+								</label>
 							</div>
-							<div class='padding input-grid'>
-								<input id='info-year' type='number' class='input' oninput='bottomInfoEdited();' placeholder='0' value='1993'>
+							<div class='button-grid'>
+								<button type='button' class='button' onclick='toggleStarDot();'>Toggle Star/Dot<span class='button-hint'>Star for foil, dot for regular</span></button>
 							</div>
-						</div>
-						<div class='readable-background padding margin-bottom'>
-							<h5 class='input-description margin-bottom'>Enable importing collector information</h5>
-							<label class='checkbox-container input margin-bottom'>Enable imports
-								<input id='enableImportCollectorInfo' type='checkbox' onchange='enableImportCollectorInfo();'>
-								<span class='checkmark'></span>
-							</label>
-						</div>
-						<div class='readable-background padding margin-bottom'>
-							<h5 class='input-description margin-bottom'>Collector info style</h5>
-							<label class='checkbox-container input margin-bottom'>Use new (post-ONE) collector info style
-								<input id='enableNewCollectorStyle' type='checkbox' onchange='enableNewCollectorInfoStyle();'>
-								<span class='checkmark'></span>
-							</label>
-						</div>
-						<div class='readable-background padding margin-bottom'>
-							<h5 class='input-description margin-bottom'>Show collector info</h5>
-							<label class='checkbox-container input margin-bottom'>Show collector info (uncheck to hide)
-								<input id='enableCollectorInfo' type='checkbox' checked onchange='enableCollectorInfo();'>
-								<span class='checkmark'></span>
-							</label>
-						</div>
-
-						<div class='readable-background padding margin-bottom'>
-							<h5 class='padding input-description'>Serial Number (leave both blank to hide)</h5>
-							<div class='padding input-grid'>
-								<input id='serial-number' type='number' class='input' oninput='serialInfoEdited();' placeholder='001' min='0' value=''>
-								<input id='serial-total' type='number' class='input' oninput='serialInfoEdited();' placeholder='500' min='0' value=''>
+						</section>
+						<section class='readable-background panel'>
+							<h4 class='panel-title'>Serial Number</h4>
+							<p class='panel-hint'>Leave the number and total blank to hide it.</p>
+							<div class='field-grid'>
+								<label class='field'><span class='field-label'>Number</span><input id='serial-number' type='number' class='input' oninput='serialInfoEdited();' placeholder='001' min='0' value=''></label>
+								<label class='field'><span class='field-label'>Out of</span><input id='serial-total' type='number' class='input' oninput='serialInfoEdited();' placeholder='500' min='0' value=''></label>
+								<label class='field'><span class='field-label'>X position (px)</span><input id='serial-x' type='number' class='input' oninput='serialInfoEdited();' min='0' value='172'></label>
+								<label class='field'><span class='field-label'>Y position (px)</span><input id='serial-y' type='number' class='input' oninput='serialInfoEdited();' min='0' value='1383'></label>
+								<label class='field'><span class='field-label'>Scale (1 = normal)</span><input id='serial-scale' type='number' class='input' oninput='serialInfoEdited();' min='0' step='0.01' value='1'></label>
 							</div>
-
-							<h5 class='padding input-description'>Placement (X, Y, Scale)</h5>
-							<div class='padding input-grid'>
-								<input id='serial-x' type='number' class='input' oninput='serialInfoEdited();' min='0' value='172'>
-								<input id='serial-y' type='number' class='input' oninput='serialInfoEdited();' min='0' value='1383'>
-								<input id='serial-scale' type='number' class='input' oninput='serialInfoEdited();' min='0' step='0.01' value='1'>
+							<div class='button-grid'>
+								<button type='button' class='button' onclick='resetSerial();'>Reset Placement<span class='button-hint'>Restore the usual position and scale</span></button>
 							</div>
-							<div class='padding input-grid'>
-								<button class='input' onclick='resetSerial();'>Reset Serial Number Placement</button>
+						</section>
+						<section class='readable-background panel'>
+							<h4 class='panel-title'>Default Collector Info</h4>
+							<div class='button-grid'>
+								<button type='button' class='button' onclick='setDefaultCollector();'>Save as Default<span class='button-hint'>Start new cards with this info</span></button>
+								<button type='button' class='button button-danger' onclick='removeDefaultCollector();'>Clear Saved Defaults<span class='button-hint'>Go back to the standard info</span></button>
 							</div>
-						</div>
-
-						<div class='readable-background padding margin-bottom'>
-							<h5 class='input-description padding margin-bottom'>Toggle between star (seen on foils) and dot (seen on regular cards)</h5>
-							<div class='padding'>
-								<button class='input padding' onclick='toggleStarDot();'>Toggle Star/Dot</button>
-							</div>
-						</div>
-						<div class='readable-background padding margin-bottom'>
-							<h5 class='input-description padding margin-bottom'>Save current collector info as default</h5>
-							<div class='padding'>
-								<button class='input padding' onclick='setDefaultCollector();'>Save as Default</button>
-							</div>
-							<h5 class='input-description padding margin-bottom'>Clear your saved default collector info</h5>
-							<div class='padding'>
-								<button class='input padding' onclick='removeDefaultCollector();'>Clear Saved Defaults</button>
-							</div>
-						</div>
+						</section>
 					</div>
 					<div id='creator-menu-import' class='hidden'>
-						<div class='readable-background margin-bottom padding'>
-							<h5 class='padding margin-bottom input-description'>Import a real card by name</h5>
-							<input id='import-name' class='input margin-bottom' type='text' onchange='importChanged();' placeholder='Enter Card Name'>
-							<label class='checkbox-container input margin-bottom'>Include all unique prints as options
-								<input id='importAllPrints' type='checkbox' onchange="importChanged();">
-								<span class='checkmark'></span>
-							</label>
-							<h5 class='padding margin-bottom input-description'>Select a specific card to import</h5>
-							<select class='input margin-bottom' id='import-index' onchange='changeCardIndex();'></select>
-							<h5 class='padding input-description'>Select a language for card imports (not all languages will always be available)</h5>
-							<select class='input' id='import-language' onchange='importChanged();'>
-								<option value="en">English</option>
-								<option value="es">Spanish</option>
-								<option value="fr">French</option>
-								<option value="de">German</option>
-								<option value="it">Italian</option>
-								<option value="pt">Portuguese</option>
-								<option value="ja">Japanese</option>
-								<option value="ko">Korean</option>
-								<option value="ru">Russian</option>
-								<option value="zhs">Simplified Chinese</option>
-								<option value="zht">Traditional Chinese</option>
-								<option value="ph">Phyrexian</option>
-							</select>
-						</div>
-						<div class='readable-background margin-bottom padding'>
-							<h5 class='padding margin-bottom input-description'>Import a decklist. Every card is saved with its text filled in, ready for you to add art and flavor text</h5>
-							<input id='deck-import-name' class='input margin-bottom' type='text' list='deck-import-decks' placeholder='Enter Deck Name'>
+						<section class='readable-background panel'>
+							<h4 class='panel-title'>My Cards</h4>
+							<div class='subpanel-grid'>
+								<div class='subpanel'>
+									<h5 class='subpanel-title'>Current card</h5>
+									<div class='button-grid'>
+										<button type='button' class='button button-primary' onclick='saveCard();'>Save Card<span class='button-hint'>Keep your work in progress</span></button>
+										<button type='button' class='button' onclick='newCard();'>New Card<span class='button-hint'>Start over with your default frame</span></button>
+									</div>
+								</div>
+								<div class='subpanel'>
+									<h5 class='subpanel-title'>Saved cards</h5>
+									<label class='field'><span class='field-label'>Choose a card</span><select id='load-card-options' class='input' onchange='savedCardSelected();'></select></label>
+									<div class='button-grid'>
+										<button id='open-card' type='button' class='button' onclick='loadSelectedCard();'>Open Card<span class='button-hint'>Replaces the current card</span></button>
+										<button id='delete-card' type='button' class='button button-danger' onclick='deleteCard();'>Delete Card<span class='button-hint'>This can't be undone</span></button>
+									</div>
+								</div>
+							</div>
+							<div id='saved-cards-in-folder' class='panel-footer hidden'>
+								<p class='panel-hint'>Saved in <span id='saved-cards-folder' class='file-path'></span></p>
+								<button type='button' class='button' onclick='openSavedCardsFolder();'>Open Folder</button>
+							</div>
+							<p id='saved-cards-in-browser' class='panel-hint hidden'>Your cards are being saved in this browser, which is limited to 5MB. Start Card Conjurer with launcher.exe or launcher.py to save them to a folder instead.</p>
+							<div id='move-browser-cards' class='panel-footer hidden'>
+								<p class='panel-hint'>You also have older cards that are saved in this browser, which is limited to 5MB.</p>
+								<button type='button' class='button' onclick='moveBrowserCards();'>Move Them to the Folder</button>
+							</div>
+						</section>
+						<section class='readable-background panel'>
+							<h4 class='panel-title'>Import a Real Card</h4>
+							<p class='panel-hint'>Fills in the current card. Not every card is available in every language.</p>
+							<div class='field-grid'>
+								<label class='field'><span class='field-label'>Card name</span><input id='import-name' class='input' type='text' onchange='importChanged();' placeholder='Enter a card name'></label>
+								<label class='field'><span class='field-label'>Language</span><select class='input' id='import-language' onchange='importChanged();'>
+									<option value="en">English</option>
+									<option value="es">Spanish</option>
+									<option value="fr">French</option>
+									<option value="de">German</option>
+									<option value="it">Italian</option>
+									<option value="pt">Portuguese</option>
+									<option value="ja">Japanese</option>
+									<option value="ko">Korean</option>
+									<option value="ru">Russian</option>
+									<option value="zhs">Simplified Chinese</option>
+									<option value="zht">Traditional Chinese</option>
+									<option value="ph">Phyrexian</option>
+								</select></label>
+								<label class='field'><span class='field-label'>Matching cards</span><select class='input' id='import-index' onchange='changeCardIndex();'></select></label>
+								<label class='checkbox-container toggle'>
+									<input id='importAllPrints' type='checkbox' onchange='importChanged();'>
+									<span class='checkmark'></span>
+									<span class='toggle-title'>Include all prints</span>
+									<span class='toggle-hint'>List every unique printing of the card</span>
+								</label>
+							</div>
+						</section>
+						<section class='readable-background panel'>
+							<h4 class='panel-title'>Import a Decklist</h4>
+							<p class='panel-hint'>Every card is saved with its text filled in, ready for you to add art and flavor text.</p>
+							<label class='field'><span class='field-label'>Deck name</span><input id='deck-import-name' class='input' type='text' list='deck-import-decks' placeholder='Enter a deck name'></label>
 							<datalist id='deck-import-decks'></datalist>
-							<textarea id='deck-import-list' class='input margin-bottom' placeholder='1 Sol Ring&#10;4 Lightning Bolt'></textarea>
-							<label class='checkbox-container input margin-bottom'>Also color the frames of cards that are already in this deck
-								<input id='deck-import-recolor' type='checkbox'>
-								<span class='checkmark'></span>
-							</label>
-							<button id='deck-import-button' class='input margin-bottom' onclick='importDeck();'>Import Deck</button>
-							<h5 id='deck-import-status' class='padding input-description' aria-live='polite'>Basic lands are skipped, and so are cards that are already saved in this deck.</h5>
-						</div>
-						<div class='readable-background margin-bottom padding'>
-							<h5 class='padding margin-bottom input-description'>Start over with your default frame</h5>
-							<button class='input margin-bottom' onclick='newCard();'>New Card</button>
-							<h5 class='padding margin-bottom input-description'>Save your current card</h5>
-							<button class='input margin-bottom' onclick='saveCard();'>Save Card</button>
-							<h5 class='padding margin-bottom input-description'>Load a saved card</h5>
-							<select id='load-card-options' class='input margin-bottom' type='text' onchange='loadSelectedCard();'></select>
-							<h5 class='padding margin-bottom input-description'>Delete selected card</h5>
-							<button class='input margin-bottom' onclick='deleteCard();'>Delete Card</button>
-							<div id='saved-cards-in-folder' class='hidden'>
-								<h5 class='padding margin-bottom input-description'>Your saved cards are in <span id='saved-cards-folder' class='file-path'></span></h5>
-								<button class='input' onclick='openSavedCardsFolder();'>Open Folder</button>
+							<label class='field'><span class='field-label'>Decklist</span><textarea id='deck-import-list' class='input' placeholder='1 Sol Ring&#10;4 Lightning Bolt'></textarea></label>
+							<div class='button-grid'>
+								<button id='deck-import-button' type='button' class='button button-primary' onclick='importDeck();'>Import Deck<span class='button-hint'>Save every card in the list</span></button>
+								<label class='checkbox-container toggle'>
+									<input id='deck-import-recolor' type='checkbox' >
+									<span class='checkmark'></span>
+									<span class='toggle-title'>Also color the frames</span>
+									<span class='toggle-hint'>Of cards that are already in this deck</span>
+								</label>
 							</div>
-							<h5 id='saved-cards-in-browser' class='padding input-description hidden'>Your cards are being saved in this browser, which is limited to 5MB. Start Card Conjurer with launcher.exe or launcher.py to save them to a folder instead.</h5>
-							<div id='move-browser-cards' class='hidden'>
-								<h5 class='padding margin-top margin-bottom input-description'>You also have older cards that are saved in this browser, which is limited to 5MB</h5>
-								<button class='input' onclick='moveBrowserCards();'>Move Them to the Folder</button>
+							<h5 id='deck-import-status' class='panel-hint' aria-live='polite'>Basic lands are skipped, and so are cards that are already saved in this deck.</h5>
+						</section>
+						<section class='readable-background panel'>
+							<h4 class='panel-title'>Back Up All Cards</h4>
+							<div class='button-grid'>
+								<button type='button' class='button' onclick='downloadSavedCards();'>Download All<span class='button-hint'>Save every card in one file</span></button>
+								<label class='button'>Upload Backup<span class='button-hint'>Add cards from a downloaded file</span>
+									<input type='file' accept='.cardconjurer,.txt' class='visually-hidden' oninput='uploadSavedCards(event);'>
+								</label>
+								<button type='button' class='button button-danger' onclick='deleteSavedCards();'>Delete All<span class='button-hint'>Every saved card, permanently</span></button>
 							</div>
-						</div>
-						<div class='readable-background padding margin-bottom'>
-							<h5 class='padding margin-bottom input-description'>Download all saved cards</h5>
-							<button class='input margin-bottom' onclick='downloadSavedCards();'>Download All</button>
-							<h5 class='padding margin-bottom input-description'>Upload previously downloaded file of saved cards (downloaded from above)</h5>
-							<input type='file' accept='.cardconjurer,.txt' class='input margin-bottom' oninput='uploadSavedCards(event);'>
-							<h5 class='padding margin-bottom input-description'>Delete ALL saved cards</h5>
-							<button class='input margin-bottom' onclick='deleteSavedCards();'>Delete All</button>
-						</div>
-						<div class='readable-background padding margin-bottom'>
-							<h5 class='collapsible collapsed padding input-description' onclick='toggleCollapse(event);'>
-								How are my cards saved?
-							</h5>
-							<div class='padding'>
-								<h5 class='margin-top'>Cards are saved as files on your computer, in the folder shown above. The only limit is the free space on your drive.</h5>
-								<h5 class='margin-top'>Each card has its own folder, which contains its images (art, set symbol, watermark, and any frames you uploaded) and a card.json file with everything else. Images from the internet are copied too, so your card keeps working if the original disappears.</h5>
-								<h5 class='margin-top'>Imported decks have a folder of their own that holds their cards, so the same card can have different art in each deck. A card that you load from a deck is saved back to that deck.</h5>
-								<h5 class='margin-top'>You can rename, copy, back up, or delete these folders in your file manager. A folder's name is the name you'll see in the list of saved cards. You can also replace an image with a new file, as long as it has the same name.</h5>
-								<h5 class='margin-top'>The folder is only available when Card Conjurer was started with launcher.exe or launcher.py. Otherwise, cards are saved in your browser's localstorage, which usually has a limit of 5MB.</h5>
-								<h5 class='margin-top'>These saves are for cards you're still working on. To get a finished image, use the download links below the card.</h5>
-							</div>
-						</div>
-					</div>
-					<div id='creator-menu-tutorial' class='hidden'>
-						<!-- <div class='padding readable-background margin-bottom'>
-							<h5 class='padding input-description'>This video is currently outdated, but still reflects the general process for making cards</h5>
-						</div> -->
-						<!-- <div class='padding readable-background margin-bottom'>
-							<h5 class='padding input-description'>The biggest difference is that you must click the "Load Frame Version" button after selecting your frame pack to load necessary details, such as text placement.</h5>
-						</div> -->
-						<div class='padding readable-background margin-bottom'>
-							<h5 class='padding input-description'>Here is a tutorial that covers the basics of using Card Conjurer:</h5>
-						</div>
-						<div class='video'>
-							<iframe width="560" height="315" frameborder="0" allow="encrypted-media" allowfullscreen></iframe>
-						</div>
+						</section>
 					</div>
 				</div>
-				<div class='readable-background padding margin-bottom'>
-					<h5 class='padding input-description'>Automatically update frame</h5>
-					<div class='padding input-grid'>
-						<select id="autoFrame" class="input" onchange="setAutoFrame()">
-							<option value="false">Disabled</option>
-							<option value="M15Regular-1">Regular</option>
-							<option value="M15BoxTopper">Extended Art</option>
-							<option value="M15ExtendedArtShort">Extended Art (Shorter Textbox)</option>
-							<option value="UB">Universes Beyond</option>
-							<option value="Etched">Etched</option>
-							<option value="Borderless">Borderless (Alt)</option>
-							<option value="Praetors">Phyrexian</option>
-							<option value="M15Nickname">Nickname ("Godzilla")</option>
-							<option value="8th">8th Edition</option>
-							<option value="Seventh">Seventh Edition</option>
-
-							<option disabled>Redone frames</option>
-							<option value="M15RegularNew">Regular (Accurate)</option>
-							<option value="FullArtNew">Full art (Accurate)</option>
-							<option value="UBNew">Universes Beyond (Accurate)</option>
-
-							<option disabled>Custom frames</option>
-							<option value="Circuit">Circuit</option>
-							<option value="M15Eighth">M15-Eighth</option>
-							<option value="M15EighthUB">M15-Eighth Universes Beyond</option>
-						</select>
-						<!-- <button class='input' onclick='autoFrame("M15");'>M15</button>
-						<button class='input' onclick='autoFrame("UB");'>Universes Beyond</button> -->
+				<section class='readable-background panel'>
+					<h4 class='panel-title'>Automatically Update Frame</h4>
+					<p class='panel-hint'>Changes the frame to match the card's colors and type as you edit its text.</p>
+					<label class='field'><span class='field-label'>Frame style</span><select id='autoFrame' class='input' onchange='setAutoFrame()'>
+						<option value="false">Disabled</option>
+						<option value="M15Regular-1">Regular</option>
+						<option value="M15BoxTopper">Extended Art</option>
+						<option value="M15ExtendedArtShort">Extended Art (Shorter Textbox)</option>
+						<option value="UB">Universes Beyond</option>
+						<option value="Etched">Etched</option>
+						<option value="Borderless">Borderless (Alt)</option>
+						<option value="Praetors">Phyrexian</option>
+						<option value="M15Nickname">Nickname ("Godzilla")</option>
+						<option value="8th">8th Edition</option>
+						<option value="Seventh">Seventh Edition</option>
+						<option disabled>Redone frames</option>
+						<option value="M15RegularNew">Regular (Accurate)</option>
+						<option value="FullArtNew">Full art (Accurate)</option>
+						<option value="UBNew">Universes Beyond (Accurate)</option>
+						<option disabled>Custom frames</option>
+						<option value="Circuit">Circuit</option>
+						<option value="M15Eighth">M15-Eighth</option>
+						<option value="M15EighthUB">M15-Eighth Universes Beyond</option>
+					</select></label>
+				</section>
+				<section class='readable-background panel'>
+					<h4 class='panel-title'>Download Your Card</h4>
+					<div class='button-grid'>
+						<button type='button' class='button button-primary' onclick='downloadCard();'>Download PNG<span class='button-hint'>Best quality</span></button>
+						<button id='downloadJpg' type='button' class='button' onclick='downloadCard(false, true);'>Download JPEG<span class='button-hint'>Smaller file</span></button>
+						<button id='downloadAlt' type='button' class='button' onclick='downloadCard(true);'>Open in New Tab<span class='button-hint'>If downloading doesn't work</span></button>
 					</div>
-				</div>
-				<div class='readable-background padding'>
-					<h3 class='download padding' onclick='downloadCard();'>Download your card</h3>
-					<h5 onclick='downloadCard(false, true);' id='downloadJpg' href='' target='_blank' class='padding download input-description' style='text-align: left;'>Click here to download as JPEG</h5>
-					<h5 onclick='downloadCard(true);' id='downloadAlt' href='' target='_blank' class='padding download input-description' style='text-align: left;'>Click here for an alternative download</h5>
-					<!-- <label class='checkbox-container input margin-bottom'>800 DPI
-						<input id='high-res' type='checkbox' onchange='toggleHighRes();'>
-						<span class='checkmark'></span>
-					</label> -->
-				</div>
-					
+				</section>
 			</div>
 		</div>
 		<!--

@@ -8,35 +8,51 @@ if (!loadedVersions.includes('/js/frames/versionPlaneswalker.js')) {
 	newHTML.id = 'creator-menu-planeswalker';
 	newHTML.classList.add('hidden');
 	newHTML.innerHTML = `
-	<div class='readable-background padding'>
-		<h5 class='padding margin-bottom input-description'>Adjust the height (first input), loyalty cost (second input), and loyalty placement (third input) of each Planeswalker ability</h5>
-		<h5 class='padding margin-bottom input-description'>First Ability:</h5>
-		<div class='padding input-grid margin-bottom'>
-			<input id='planeswalker-height-0' type='number' class='input' oninput='planeswalkerEdited();' min='0'>
-			<input id='planeswalker-cost-0' type='text' class='input' oninput='planeswalkerEdited();'>
-			<input id='planeswalker-shift-0' type='number' class='input' oninput='planeswalkerEdited();'>
+	<section class='readable-background panel'>
+		<h4 class='panel-title'>Planeswalker Abilities</h4>
+		<p class='panel-hint'>Set the height to 0 to hide an ability.</p>
+		<div class='subpanel-grid'>
+		<div class='subpanel'>
+			<h5 class='subpanel-title'>First Ability</h5>
+			<div class='field-grid'>
+			<label class='field'><span class='field-label'>Height (px)</span><input id='planeswalker-height-0' type='number' class='input' oninput='planeswalkerEdited();' min='0'></label>
+			<label class='field'><span class='field-label'>Loyalty cost</span><input id='planeswalker-cost-0' type='text' class='input' oninput='planeswalkerEdited();'></label>
+			<label class='field'><span class='field-label'>Cost offset (px)</span><input id='planeswalker-shift-0' type='number' class='input' oninput='planeswalkerEdited();'></label>
+			</div>
 		</div>
-		<h5 class='padding margin-bottom input-description'>Second Ability:</h5>
-		<div class='padding input-grid margin-bottom'>
-			<input id='planeswalker-height-1' type='number' class='input' oninput='planeswalkerEdited();' min='0'>
-			<input id='planeswalker-cost-1' type='text' class='input' oninput='planeswalkerEdited();'>
-			<input id='planeswalker-shift-1' type='number' class='input' oninput='planeswalkerEdited();'>
+		<div class='subpanel'>
+			<h5 class='subpanel-title'>Second Ability</h5>
+			<div class='field-grid'>
+			<label class='field'><span class='field-label'>Height (px)</span><input id='planeswalker-height-1' type='number' class='input' oninput='planeswalkerEdited();' min='0'></label>
+			<label class='field'><span class='field-label'>Loyalty cost</span><input id='planeswalker-cost-1' type='text' class='input' oninput='planeswalkerEdited();'></label>
+			<label class='field'><span class='field-label'>Cost offset (px)</span><input id='planeswalker-shift-1' type='number' class='input' oninput='planeswalkerEdited();'></label>
+			</div>
 		</div>
-		<h5 class='padding margin-bottom input-description'>Third Ability:</h5>
-		<div class='padding input-grid margin-bottom'>
-			<input id='planeswalker-height-2' type='number' class='input' oninput='planeswalkerEdited();' min='0'>
-			<input id='planeswalker-cost-2' type='text' class='input' oninput='planeswalkerEdited();'>
-			<input id='planeswalker-shift-2' type='number' class='input' oninput='planeswalkerEdited();'>
+		<div class='subpanel'>
+			<h5 class='subpanel-title'>Third Ability</h5>
+			<div class='field-grid'>
+			<label class='field'><span class='field-label'>Height (px)</span><input id='planeswalker-height-2' type='number' class='input' oninput='planeswalkerEdited();' min='0'></label>
+			<label class='field'><span class='field-label'>Loyalty cost</span><input id='planeswalker-cost-2' type='text' class='input' oninput='planeswalkerEdited();'></label>
+			<label class='field'><span class='field-label'>Cost offset (px)</span><input id='planeswalker-shift-2' type='number' class='input' oninput='planeswalkerEdited();'></label>
+			</div>
 		</div>
-		<h5 class='padding margin-bottom input-description'>Fourth Ability:</h5>
-		<div class='padding input-grid margin-bottom'>
-			<input id='planeswalker-height-3' type='number' class='input' oninput='planeswalkerEdited();' min='0'>
-			<input id='planeswalker-cost-3' type='text' class='input' oninput='planeswalkerEdited();'>
-			<input id='planeswalker-shift-3' type='number' class='input' oninput='planeswalkerEdited();'>
+		<div class='subpanel'>
+			<h5 class='subpanel-title'>Fourth Ability</h5>
+			<div class='field-grid'>
+			<label class='field'><span class='field-label'>Height (px)</span><input id='planeswalker-height-3' type='number' class='input' oninput='planeswalkerEdited();' min='0'></label>
+			<label class='field'><span class='field-label'>Loyalty cost</span><input id='planeswalker-cost-3' type='text' class='input' oninput='planeswalkerEdited();'></label>
+			<label class='field'><span class='field-label'>Cost offset (px)</span><input id='planeswalker-shift-3' type='number' class='input' oninput='planeswalkerEdited();'></label>
+			</div>
 		</div>
-		<h5 class='padding margin-bottom input-description'>Invert textbox colors:</h5>
-		<input id='planeswalker-invert' class='input margin-bottom' type='checkbox' onchange='invertPlaneswalkerColors();'>
-	</div>`;
+		</div>
+		<div class='option-grid'>
+			<label class='checkbox-container toggle'>
+				<input id='planeswalker-invert' type='checkbox' onchange='invertPlaneswalkerColors();'>
+				<span class='checkmark'></span>
+				<span class='toggle-title'>Invert textbox colors</span>
+			</label>
+		</div>
+	</section>`;
 	if (!card.planeswalker) {
 		if (card.version.includes('Compleated')) {
 			card.planeswalker = {abilities:['+1', '0', '-7', ''], abilityAdjust:[0, 0, 0, 0], count:3, x:0.1167, width:0.8094};

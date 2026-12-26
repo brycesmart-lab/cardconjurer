@@ -10,29 +10,40 @@ if (!loadedVersions.includes('/js/frames/versionSaga.js')) {
 	newHTML.id = 'creator-menu-saga';
 	newHTML.classList.add('hidden');
 	newHTML.innerHTML = `
-	<div class='readable-background padding'>
-		<h5 class='padding margin-bottom input-description'>Adjust the height (first input) and chapter count (second input) of each Saga ability</h5>
-		<h5 class='padding margin-bottom input-description'>First Ability:</h5>
-		<div class='padding input-grid margin-bottom'>
-			<input id='saga-height-0' type='number' class='input' oninput='sagaEdited();' min='0'>
-			<input id='saga-chapters-0' type='number' class='input' oninput='sagaEdited();' min='0' max='3' step='1'>
+	<section class='readable-background panel'>
+		<h4 class='panel-title'>Saga Abilities</h4>
+		<p class='panel-hint'>Set the height to 0 to hide an ability.</p>
+		<div class='subpanel-grid'>
+		<div class='subpanel'>
+			<h5 class='subpanel-title'>First Ability</h5>
+			<div class='field-grid'>
+			<label class='field'><span class='field-label'>Height (px)</span><input id='saga-height-0' type='number' class='input' oninput='sagaEdited();' min='0'></label>
+			<label class='field'><span class='field-label'>Chapters</span><input id='saga-chapters-0' type='number' class='input' oninput='sagaEdited();' min='0' max='3' step='1'></label>
+			</div>
 		</div>
-		<h5 class='padding margin-bottom input-description'>Second Ability:</h5>
-		<div class='padding input-grid margin-bottom'>
-			<input id='saga-height-1' type='number' class='input' oninput='sagaEdited();' min='0'>
-			<input id='saga-chapters-1' type='number' class='input' oninput='sagaEdited();' min='0' max='3' step='1'>
+		<div class='subpanel'>
+			<h5 class='subpanel-title'>Second Ability</h5>
+			<div class='field-grid'>
+			<label class='field'><span class='field-label'>Height (px)</span><input id='saga-height-1' type='number' class='input' oninput='sagaEdited();' min='0'></label>
+			<label class='field'><span class='field-label'>Chapters</span><input id='saga-chapters-1' type='number' class='input' oninput='sagaEdited();' min='0' max='3' step='1'></label>
+			</div>
 		</div>
-		<h5 class='padding margin-bottom input-description'>Third Ability:</h5>
-		<div class='padding input-grid margin-bottom'>
-			<input id='saga-height-2' type='number' class='input' oninput='sagaEdited();' min='0'>
-			<input id='saga-chapters-2' type='number' class='input' oninput='sagaEdited();' min='0' max='3' step='1'>
+		<div class='subpanel'>
+			<h5 class='subpanel-title'>Third Ability</h5>
+			<div class='field-grid'>
+			<label class='field'><span class='field-label'>Height (px)</span><input id='saga-height-2' type='number' class='input' oninput='sagaEdited();' min='0'></label>
+			<label class='field'><span class='field-label'>Chapters</span><input id='saga-chapters-2' type='number' class='input' oninput='sagaEdited();' min='0' max='3' step='1'></label>
+			</div>
 		</div>
-		<h5 class='padding margin-bottom input-description'>Fourth Ability:</h5>
-		<div class='padding input-grid margin-bottom'>
-			<input id='saga-height-3' type='number' class='input' oninput='sagaEdited();' min='0'>
-			<input id='saga-chapters-3' type='number' class='input' oninput='sagaEdited();' min='0' max='3' step='1'>
+		<div class='subpanel'>
+			<h5 class='subpanel-title'>Fourth Ability</h5>
+			<div class='field-grid'>
+			<label class='field'><span class='field-label'>Height (px)</span><input id='saga-height-3' type='number' class='input' oninput='sagaEdited();' min='0'></label>
+			<label class='field'><span class='field-label'>Chapters</span><input id='saga-chapters-3' type='number' class='input' oninput='sagaEdited();' min='0' max='3' step='1'></label>
+			</div>
 		</div>
-	</div>`;
+		</div>
+	</section>`;
 	document.querySelector('#creator-menu-sections').appendChild(newHTML);
 	var sagaChapter = new Image();
 	setImageUrl(sagaChapter, '/img/frames/saga/sagaChapter.png');
