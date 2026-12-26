@@ -167,7 +167,6 @@
 	--input-background-selected: #555;
 	--darkened-backdrop-filter: grayscale(1) brightness(0.3);
 	--regular-backdrop-filter: none;
-	--window-diagonal-size: 400px;
 	/*Sizes that can be changed in the Settings page (as well as --ui-scale, below)*/
 	--text-scale: 1;
 	--preview-scale: 1;
@@ -373,7 +372,7 @@ a.underline {
 	fill: none;
 	stroke: white;
 	stroke-width: 8px;
-	transition: 0.5s;
+	transition: 0.25s ease-out;
 }
 .line1, .line3 {
 	stroke-dasharray: 80 183;
@@ -391,55 +390,39 @@ a.underline {
 	stroke-dasharray: 0 60;
 	stroke-dashoffset: -40;
 }
-.circle {
-	z-index: 5;
-	position: fixed;
-	right: 0;
-	top: 0;
-	padding: 0;
-	background: var(--color-primary);
-	border-radius: 100%;
-	transition: 0.333s ease;
-}
-.hamburger:hover + .circle {
-	/*padding: 3rem;
-	right: -1rem;
-	top: -1rem;*/
-}
-.hamburger.opened + .circle {
-	padding: var(--window-diagonal-size);
-	right: calc(0px - var(--window-diagonal-size));
-	top: calc(0px - var(--window-diagonal-size));
-	transition: 0.75s cubic-bezier(.53,.47,.76,-0.52);
-}
 /*Menus*/
 .menu {
 	position: fixed;
 	z-index: 10;
-	bottom: 200vh;
-	left: 0;
-	width: 100vw;
-	height: 100vh;
-	overflow-y: scroll;
-	transition: 0.5s;
-	text-align: center;
+	top: 0;
+	bottom: 0;
+	right: 0;
+	width: max-content; /*Only as wide as the longest link*/
+	max-width: 100vw;
+	overflow-y: auto;
+	scrollbar-gutter: stable; /*Keeps room for the scrollbar on short screens*/
+	background: var(--color-primary);
+	visibility: hidden;
+	transform: translateX(100%);
+	transition: transform 0.25s ease-out, visibility 0.25s;
 }
 .menu.menu-visible {
-	bottom: 0;
-	transition-delay: 0.667s;
-}
-.menu > div {
-	display: inline-block;
-	margin: 0 auto;
-	text-align: left;
+	visibility: visible;
+	transform: none;
+	box-shadow: 0 0 1rem #0008;
 }
 /*Main (Nav) Menu*/
 .main-menu {
-	padding: 2rem;
-	line-height: 3rem;
+	padding: min(2rem, 6vw);
+	line-height: 1.5;
+	white-space: nowrap;
 }
 .main-menu > h2 {
 	margin-top: 4rem;
+	font-size: min(2.5rem * var(--text-scale), 9vw);
+}
+.main-menu > h3 {
+	font-size: min(2rem * var(--text-scale), 7vw); /*Longest link still fits on narrow phones*/
 }
 /*notifications*/
 .notification-container {
