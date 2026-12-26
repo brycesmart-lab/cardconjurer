@@ -136,6 +136,7 @@ document.addEventListener('htmx:beforeRequest', function(event) {
 	if (parked) {
 		content.replaceChildren(...parked.childNodes);
 		parked.remove();
+		refreshDefaultFrame(); //it may have been changed on the Settings page
 	}
 	if (content.querySelector('#creator-menu-sections')) {
 		event.preventDefault(); //it's already loaded

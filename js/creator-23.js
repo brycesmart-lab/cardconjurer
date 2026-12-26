@@ -62,8 +62,16 @@ art.onload = artEdited;
 //set symbol
 setSymbol = new Image(); setSymbol.crossOrigin = 'anonymous'; setSymbol.src = blank.src;
 setSymbol.onerror = function() {
+	if (setSymbolFallback) {
+		const fallback = setSymbolFallback;
+		setSymbolFallback = null;
+		this.src = fallback;
+		return;
+	}
 	if (this.src.includes('gatherer.wizards.com')) {
 		notify('<a target="_blank" href="http' + this.src.split('http')[2] + '">Loading the set symbol from Gatherer failed. Please check this link to see if it exists. If it does, it may be necessary to manually download and upload the image.</a>', 5);
+	} else if (!this.src.includes('/img/blank.png')) {
+		notify('The set symbol could not be loaded. Please check the set code and your internet connection, or upload an image in the Set Symbol tab.', 5);
 	}
 	if (!this.src.includes('/img/blank.png')) {this.src = fixUri('/img/blank.png');}
 }
@@ -480,6 +488,25 @@ function loadStartingFrame(frame) {
 	document.querySelector('#selectFrameGroup').value = frame.group;
 	loadScript('/js/frames/group' + frame.group + '.js', null, () => startingFrameFailed(frame));
 }
+function defaultFrameSetting() {
+	return JSON.stringify(Settings.get('defaults.frame'));
+}
+var loadedDefaultFrame = null; //the setting that the new card was made with
+function loadDefaultFrame() {
+	loadedDefaultFrame = defaultFrameSetting();
+	newCardTemplate = null;
+	loadStartingFrame(JSON.parse(loadedDefaultFrame));
+}
+//Switches to a default frame that was chosen after the page loaded, unless the user has already started on their card
+function refreshDefaultFrame() {
+	if (!newCardTemplate || loadedDefaultFrame == defaultFrameSetting()) {return;}
+	const contents = item => JSON.stringify([item.framePack, item.marginPack, frameSummary(item.frames), Object.values(item.text).map(text => text.text), item.artSource.endsWith('/img/blank.png')]);
+	if (!savedAs && contents(card) == contents(newCardTemplate.card)) {loadDefaultFrame();}
+}
+//To check whether two lists of frame images look the same
+function frameSummary(frames) {
+	return JSON.stringify(frames.map(frame => [frame.src, frame.masks.map(mask => mask.src)]));
+}
 function startingFrameFailed(frame) {
 	const standard = Settings.definitions['defaults.frame'].default;
 	if (frame.pack == standard.pack && frame.group == standard.group) {
@@ -500,13 +527,14 @@ async function finishStartingFrame(frame) {
 		loadStartingFrame({...frame, group:'Margin', pack:frame.marginPack, marginPack:null});
 		return;
 	}
+	document.querySelector('#frame-list').innerHTML = null;
 	card.frames = JSON.parse(JSON.stringify(frame.layers));
 	card.frames.slice().reverse().forEach(item => addFrame([], item));
 	collectorRarityEdited();
 	rememberNewCard();
 }
 //A copy of the new card, before the user changes anything. Imported decks are based on it (see deckImport.js)
-var newCardTemplate = null; //{card, setSymbol, bottomInfo}, where bottomInfo is the layout for standard frames
+var newCardTemplate = null; //{setting, card, setSymbol, bottomInfo}, where setting is the default frame, and bottomInfo is the layout for standard frames
 async function rememberNewCard() {
 	await new Promise(resolve => setTimeout(resolve));
 	const template = JSON.parse(JSON.stringify({...card, frames:framesWithoutImages(card.frames)}));
@@ -516,6 +544,7 @@ async function rememberNewCard() {
 	}
 	['setSymbolSource', 'setSymbolX', 'setSymbolY', 'setSymbolZoom'].forEach(key => template[key] = card[key]);
 	newCardTemplate = {
+		setting: loadedDefaultFrame,
 		card: template,
 		setSymbol: {width:setSymbol.width, height:setSymbol.height, custom:activeDefaultSetSymbol},
 		bottomInfo: standardBottomInfo('white')
@@ -4286,8 +4315,10 @@ function artStopDrag(e) {
 //SET SYMBOL TAB
 var activeDefaultSetSymbol = null; //the default from the Settings page that's currently on the card, if any
 var lastDefaultRarity = null;
-function uploadSetSymbol(imageSource, otherParams, defaultSymbol = null) {
+var setSymbolFallback = null; //another URL to try if the set symbol fails to load
+function uploadSetSymbol(imageSource, otherParams, defaultSymbol = null, fallback = null) {
 	activeDefaultSetSymbol = defaultSymbol;
+	setSymbolFallback = fallback;
 	setSymbol.src = imageSource;
 	if (otherParams && otherParams == 'resetSetSymbol') {
 		setSymbol.onload = function() {
@@ -4344,7 +4375,7 @@ function applyDefaultSetSymbol(rarity) {
 	}
 	lastDefaultRarity = rarity;
 	document.querySelector('#set-symbol-rarity').value = rarity.toUpperCase();
-	uploadSetSymbol(symbol.src, 'resetSetSymbol', symbol);
+	uploadSetSymbol(symbol.src, 'resetSetSymbol', symbol, symbol.code ? setSymbolFallbackURL(symbol.code, rarity) : null);
 	return true;
 }
 function collectorRarityEdited() {
@@ -4380,7 +4411,7 @@ function fetchSetSymbol() {
 	if (document.querySelector('#lockSetSymbolCode').checked) {
 		localStorage.setItem('lockSetSymbolCode', setCode);
 	}
-	uploadSetSymbol(fixUri(setSymbolURL(setCode, rarity, document.querySelector('#set-symbol-source').value)), 'resetSetSymbol');
+	uploadSetSymbol(fixUri(setSymbolURL(setCode, rarity, document.querySelector('#set-symbol-source').value)), 'resetSetSymbol', null, setSymbolFallbackURL(setCode, rarity));
 }
 function lockSetSymbolCode() {
 	var savedValue = '';
@@ -5001,6 +5032,7 @@ function changeCardIndex() {
 			card.text[key].fontSize = 0;
 		});
 	textEdited();
+	colorImportedCard(cardToImport);
 	//collector's info
 	if (localStorage.getItem('enableImportCollectorInfo') == 'true') {
 		document.querySelector('#info-number').value = cardToImport.collector_number || "";
@@ -5059,13 +5091,46 @@ function changeCardIndex() {
 		// changeArtIndex();
 	}
 	//set symbol
-	if (!document.querySelector('#lockSetSymbolCode').checked) {
-		document.querySelector('#set-symbol-code').value = cardToImport.set;
-	}
-	document.querySelector('#set-symbol-rarity').value = cardToImport.rarity.slice(0, 1);
-	if (!document.querySelector('#lockSetSymbolURL').checked) {
+	importRarity(rarityOf(cardToImport));
+}
+//Gives the card's frame the colors of the imported card, unless the user has put together their own
+var importedFrames = null; //the summary of the frame images that were added by the last import
+async function colorImportedCard(cardToImport) {
+	//"Automatically update frame" does the same
+	if (document.querySelector('#autoFrame').value != 'false') {return;}
+	const target = card;
+	const before = frameSummary(target.frames);
+	if (target.frames.length && before != importedFrames && before != frameSummary(newCardTemplate?.card.frames || [])) {return;}
+	const layers = await DeckImport.colorLayers(target, cardToImport, cardToImport);
+	//something else may have happened in the meantime
+	if (!layers || card != target || frameSummary(target.frames) != before || scryfallCard[document.querySelector('#import-index').value] != cardToImport) {return;}
+	document.querySelector('#frame-list').innerHTML = null;
+	card.frames = layers;
+	card.frames.slice().reverse().forEach(item => addFrame([], item));
+	importedFrames = frameSummary(layers);
+}
+//Imported cards only bring their rarity. The set symbol is the user's own default for it, never the one from the card's set
+function importRarity(rarity) {
+	document.querySelector('#info-rarity').value = rarity.toUpperCase();
+	bottomInfoEdited();
+	document.querySelector('#set-symbol-rarity').value = rarity.toUpperCase();
+	if (document.querySelector('#lockSetSymbolURL').checked) {return;}
+	const codeInput = document.querySelector('#set-symbol-code');
+	const code = codeInput.value;
+	if (code && document.querySelector('#lockSetSymbolCode').checked) {
 		fetchSetSymbol();
+		return;
 	}
+	codeInput.value = '';
+	if (applyDefaultSetSymbol(rarity)) {return;}
+	if (code) {
+		//the user's own choice of set, in the new rarity
+		codeInput.value = code;
+		fetchSetSymbol();
+	} else if (activeDefaultSetSymbol) {
+		uploadSetSymbol(blank.src); //it belongs to another rarity
+	}
+	notify('You don\'t have a default set symbol for ' + rarityName(rarity) + ' cards. You can choose one in Settings, or with "Save as Default Set Symbol" in the Set Symbol tab.', 8);
 }
 //Saved cards are kept in a folder on this computer if possible, and otherwise in the browser. See cardStorage.js
 var savedAs = null; //{name, title, deck} of the card being edited, to suggest the same name (and use the same deck) when it's saved again
@@ -5204,7 +5269,8 @@ async function loadCard(selectedCardKey, store) {
 	//load values from card into html inputs
 	document.querySelector('#info-number').value = card.infoNumber;
 	document.querySelector('#info-rarity').value = card.infoRarity;
-	lastDefaultRarity = parseRarity(card.infoRarity);
+	//a card without a symbol can still get the default one, by entering its rarity
+	lastDefaultRarity = card.setSymbolSource.endsWith('/img/blank.png') ? null : parseRarity(card.infoRarity);
 	document.querySelector('#info-set').value = card.infoSet;
 	document.querySelector('#info-language').value = card.infoLanguage;
 	document.querySelector('#info-note').value = card.infoNote;
@@ -5220,6 +5286,12 @@ async function loadCard(selectedCardKey, store) {
 	document.querySelector('#setSymbol-y').value = scaleY(card.setSymbolY) - scaleHeight(card.marginY);
 	document.querySelector('#setSymbol-zoom').value = card.setSymbolZoom * 100;
 	uploadSetSymbol(card.setSymbolSource);
+	//describe this card's symbol, instead of the previous card's
+	const [, symbolCode, symbolRarity] = card.setSymbolSource.match(/\/img\/setSymbols\/\w+\/(.+)-(\w+)\.\w+$/) || [];
+	if (!document.querySelector('#lockSetSymbolCode').checked) {
+		document.querySelector('#set-symbol-code').value = symbolCode || '';
+	}
+	document.querySelector('#set-symbol-rarity').value = (symbolRarity || parseRarity(card.infoRarity) || '').toUpperCase();
 	document.querySelector('#watermark-x').value = scaleX(card.watermarkX) - scaleWidth(card.marginX);
 	document.querySelector('#watermark-y').value = scaleY(card.watermarkY) - scaleHeight(card.marginY);
 	document.querySelector('#watermark-zoom').value = card.watermarkZoom * 100;
@@ -5703,7 +5775,7 @@ document.fonts.addEventListener('loadingdone', () => {
 // Load / init whatever
 document.querySelector('#loadFrameVersion').addEventListener('click', frameVersionLoaded);
 document.querySelector('#default-symbol-rarity').innerHTML = setSymbolRarities.map(item => `<option value='${item.key}'>${item.name}</option>`).join('');
-loadStartingFrame(Settings.get('defaults.frame'));
+loadDefaultFrame();
 savedCardSelected();
 loadAvailableCards();
 window.addEventListener('focus', loadAvailableCards); //the folder may have been changed in the meantime

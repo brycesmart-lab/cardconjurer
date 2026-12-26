@@ -99,10 +99,12 @@ Start Card Conjurer with `launcher.exe` (Windows) or `python3 launcher.py` (any 
 
 ### Importing a deck
 
-Paste a decklist into the Import/Save tab to save a card for everything in it, with the name, mana cost, type, rules text, power/toughness, and loyalty filled in from Scryfall. Nicknames and flavor text are left out. Each card gets the version of your default frame that suits its colors and type, as long as that frame is one of the options under "Automatically update frame". Planeswalkers use the standard planeswalker frame.
+Paste a decklist into the Import/Save tab to save a card for everything in it, with the name, mana cost, type, rules text, power/toughness, and loyalty filled in from Scryfall. Nicknames and flavor text are left out. Each card gets the version of your default frame that suits its colors and type, as long as that frame comes in different colors. Planeswalkers use the standard planeswalker frame.
 
 * Each deck has its own folder in `Saved Cards`, so the same card can have different art in different decks. A card that you load from a deck is saved back to that deck.
-* Basic lands are skipped. So are cards that the deck already has, so importing an updated list only adds what's new. To color the frames of a deck that you imported earlier, import it again with "Also color the frames" checked. Cards whose frame images you changed are left alone.
+* Basic lands are skipped. So are cards that the deck already has, so importing an updated list only adds what's new. To switch a deck that you imported earlier to your current default frame and set symbols, import it again with "Also update existing cards" checked. Art and text are kept, and so are frame images and set symbols that you changed.
+* Imported cards only bring their rarity, and get your default set symbol for it. The symbol of the card's own set is never used. If you don't have a default for a rarity, those cards have no symbol. A locked set symbol takes priority over your defaults.
+* Symbols for sets that aren't included with Card Conjurer come from hexproof.io, which needs an internet connection.
 * Each side of a double-faced card, and each half of a split or adventure card, is saved as its own card.
 
 This needs the launcher. For developers: it's in `js/deckImport.js`.

@@ -283,8 +283,14 @@
 			preview.replaceChildren(element('p', {}, 'None'));
 			if (symbol) {
 				const image = element('img', {crossOrigin:'anonymous', alt:rarity.name + ' set symbol'});
+				var fallback = symbol.code ? setSymbolFallbackURL(symbol.code, rarity.key) : null;
 				image.onerror = () => {
 					if (!image.isConnected) {return;}
+					if (fallback) {
+						image.src = fallback;
+						fallback = null;
+						return;
+					}
 					preview.replaceChildren(element('p', {}, 'Not found'));
 					status.textContent = 'This symbol could not be loaded. Please check the set code or image.';
 				};

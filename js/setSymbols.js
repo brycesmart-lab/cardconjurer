@@ -21,6 +21,13 @@ function parseRarity(input) {
 	if (rarity) {return rarity.key;}
 	return text == 'mythic rare' ? 'm' : null;
 }
+//The rarity of a card from Scryfall. The few that are neither common, uncommon, rare nor mythic count as special
+function rarityOf(scryfallCard) {
+	return parseRarity(scryfallCard.rarity) || 's';
+}
+function rarityName(key) {
+	return setSymbolRarities.find(item => item.key == key).name;
+}
 function setSymbolURL(setCode, rarity, source = 'cardconjurer') {
 	setCode = setCode.trim().toLowerCase();
 	rarity = parseRarity(rarity) || (rarity || '').trim().toLowerCase() || 'c';
@@ -40,6 +47,14 @@ function setSymbolURL(setCode, rarity, source = 'cardconjurer') {
 		return 'https://api.hexproof.io/symbols/set/' + setCode + '/' + rarity;
 	}
 	return `/img/setSymbols/official/${setCode}-${rarity}.${extension}`;
+}
+//Used when setSymbolURL() leads nowhere, such as for sets that are newer than the images in this repo
+function setSymbolFallbackURL(setCode, rarity) {
+	setCode = setCode.trim().toLowerCase();
+	rarity = parseRarity(rarity) || (rarity || '').trim().toLowerCase() || 'c';
+	//it doesn't have the other ones
+	if (!['c', 'u', 'r', 'm', 'b'].includes(rarity)) {rarity = 'r';}
+	return 'https://api.hexproof.io/symbols/set/' + encodeURIComponent(setSymbolAliases.get(setCode) || setCode) + '/' + rarity;
 }
 //Turns whatever was typed into a URL field into something that can be loaded onto a canvas
 function resolveImageURL(url) {
