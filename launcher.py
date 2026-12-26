@@ -48,8 +48,9 @@ class Handler(SimpleHTTPRequestHandler):
     # Saved cards (see card_store.py and js/cardStorage.js)
     #   GET    /api/cards         the names of all saved cards
     #   GET    /api/cards/NAME    one card
-    #   PUT    /api/cards/NAME    save a card (?overwrite=1 to replace an existing one)
+    #   PUT    /api/cards/NAME    save a card (?overwrite=1 to replace an existing one, ?deck=DECK to put it in a deck)
     #   DELETE /api/cards/NAME
+    #   Outside of PUT, the NAME of a card in a deck is DECK/CARD (with an encoded slash)
     #   POST   /api/open-folder   show the saved cards in the file manager
     def do_GET(self):
         if self.path.startswith("/api/"):
@@ -95,7 +96,7 @@ class Handler(SimpleHTTPRequestHandler):
     def run_api(self, body):
         url = urlsplit(self.path)
         if url.path == "/api/cards" and self.command == "GET":
-            return 200, {"folder": CARDS.folder, "cards": CARDS.names()}
+            return 200, {"folder": CARDS.folder, "cards": CARDS.names(), "decks": list(CARDS.decks())}
         if url.path == "/api/open-folder" and self.command == "POST":
             open_folder(CARDS.make_folder())
             return 200, {}
@@ -105,7 +106,9 @@ class Handler(SimpleHTTPRequestHandler):
                 card, missing = CARDS.load(name)
                 return 200, {"card": card, "missing": missing}
             if self.command == "PUT":
-                return 200, {"name": CARDS.save(name, json.loads(body), "overwrite" in parse_qs(url.query))}
+                options = parse_qs(url.query)
+                deck = options.get("deck", [None])[0]
+                return 200, {"name": CARDS.save(name, json.loads(body), "overwrite" in options, deck)}
             if self.command == "DELETE":
                 CARDS.delete(name)
                 return 200, {}

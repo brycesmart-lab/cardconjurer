@@ -677,6 +677,14 @@
 							</select>
 						</div>
 						<div class='readable-background margin-bottom padding'>
+							<h5 class='padding margin-bottom input-description'>Import a decklist. Every card is saved with its text filled in, ready for you to add art and flavor text</h5>
+							<input id='deck-import-name' class='input margin-bottom' type='text' list='deck-import-decks' placeholder='Enter Deck Name'>
+							<datalist id='deck-import-decks'></datalist>
+							<textarea id='deck-import-list' class='input margin-bottom' placeholder='1 Sol Ring&#10;4 Lightning Bolt'></textarea>
+							<button id='deck-import-button' class='input margin-bottom' onclick='importDeck();'>Import Deck</button>
+							<h5 id='deck-import-status' class='padding input-description' aria-live='polite'>Basic lands are skipped, and so are cards that are already saved in this deck.</h5>
+						</div>
+						<div class='readable-background margin-bottom padding'>
 							<h5 class='padding margin-bottom input-description'>Start over with your default frame</h5>
 							<button class='input margin-bottom' onclick='newCard();'>New Card</button>
 							<h5 class='padding margin-bottom input-description'>Save your current card</h5>
@@ -710,6 +718,7 @@
 							<div class='padding'>
 								<h5 class='margin-top'>Cards are saved as files on your computer, in the folder shown above. The only limit is the free space on your drive.</h5>
 								<h5 class='margin-top'>Each card has its own folder, which contains its images (art, set symbol, watermark, and any frames you uploaded) and a card.json file with everything else. Images from the internet are copied too, so your card keeps working if the original disappears.</h5>
+								<h5 class='margin-top'>Imported decks have a folder of their own that holds their cards, so the same card can have different art in each deck. A card that you load from a deck is saved back to that deck.</h5>
 								<h5 class='margin-top'>You can rename, copy, back up, or delete these folders in your file manager. A folder's name is the name you'll see in the list of saved cards. You can also replace an image with a new file, as long as it has the same name.</h5>
 								<h5 class='margin-top'>The folder is only available when Card Conjurer was started with launcher.exe or launcher.py. Otherwise, cards are saved in your browser's localstorage, which usually has a limit of 5MB.</h5>
 								<h5 class='margin-top'>These saves are for cards you're still working on. To get a finished image, use the download links below the card.</h5>
@@ -950,5 +959,6 @@
 
 	</div>
 	<script defer src='/js/creator-23.js'></script>
+	<script defer src='/js/deckImport.js'></script>
 	<script defer src='/js/frameSearch.js'></script>
 <!-- END OF CONTENT -->

@@ -142,25 +142,28 @@ async function resetCardIrregularities({canvas = [getStandardWidth(), getStandar
 	}
 }
 async function setBottomInfoStyle() {
+	await loadBottomInfo(standardBottomInfo(card.bottomInfoColor));
+}
+function standardBottomInfo(color) {
 	if (document.querySelector('#enableNewCollectorStyle').checked) {
-			await loadBottomInfo({
-				midLeft: {text:'{elemidinfo-set} \u2022 {elemidinfo-language}  {savex}{fontbelerenbsc}{fontsize' + scaleHeight(0.001) + '}{upinline' + scaleHeight(0.0005) + '}\uFFEE{savex2}{elemidinfo-artist}', x:0.0647, y:0.9548, width:0.8707, height:0.0171, oneLine:true, font:'gothammedium', size:0.0171, color:card.bottomInfoColor, outlineWidth:0.003},
-				topLeft: {text:'{elemidinfo-rarity} {kerning3}{elemidinfo-number}{kerning0}', x:0.0647, y:0.9377, width:0.8707, height:0.0171, oneLine:true, font:'gothammedium', size:0.0171, color:card.bottomInfoColor, outlineWidth:0.003},
-				note: {text:'{loadx}{elemidinfo-note}', x:0.0647, y:0.9377, width:0.8707, height:0.0171, oneLine:true, font:'gothammedium', size:0.0171, color:card.bottomInfoColor, outlineWidth:0.003},
-				bottomLeft: {text:'NOT FOR SALE', x:0.0647, y:0.9719, width:0.8707, height:0.0143, oneLine:true, font:'gothammedium', size:0.0143, color:card.bottomInfoColor, outlineWidth:0.003},
-				wizards: {name:'wizards', text:'{ptshift0,0.0172}\u2122 & \u00a9 {elemidinfo-year} Wizards of the Coast', x:0.0647, y:0.9377, width:0.8707, height:0.0167, oneLine:true, font:'mplantin', size:0.0162, color:card.bottomInfoColor, align:'right', outlineWidth:0.003},
-				bottomRight: {text:'{ptshift0,0.0172}CardConjurer.com', x:0.0647, y:0.9548, width:0.8707, height:0.0143, oneLine:true, font:'mplantin', size:0.0143, color:card.bottomInfoColor, align:'right', outlineWidth:0.003}
-			});
+			return {
+				midLeft: {text:'{elemidinfo-set} \u2022 {elemidinfo-language}  {savex}{fontbelerenbsc}{fontsize' + scaleHeight(0.001) + '}{upinline' + scaleHeight(0.0005) + '}\uFFEE{savex2}{elemidinfo-artist}', x:0.0647, y:0.9548, width:0.8707, height:0.0171, oneLine:true, font:'gothammedium', size:0.0171, color:color, outlineWidth:0.003},
+				topLeft: {text:'{elemidinfo-rarity} {kerning3}{elemidinfo-number}{kerning0}', x:0.0647, y:0.9377, width:0.8707, height:0.0171, oneLine:true, font:'gothammedium', size:0.0171, color:color, outlineWidth:0.003},
+				note: {text:'{loadx}{elemidinfo-note}', x:0.0647, y:0.9377, width:0.8707, height:0.0171, oneLine:true, font:'gothammedium', size:0.0171, color:color, outlineWidth:0.003},
+				bottomLeft: {text:'NOT FOR SALE', x:0.0647, y:0.9719, width:0.8707, height:0.0143, oneLine:true, font:'gothammedium', size:0.0143, color:color, outlineWidth:0.003},
+				wizards: {name:'wizards', text:'{ptshift0,0.0172}\u2122 & \u00a9 {elemidinfo-year} Wizards of the Coast', x:0.0647, y:0.9377, width:0.8707, height:0.0167, oneLine:true, font:'mplantin', size:0.0162, color:color, align:'right', outlineWidth:0.003},
+				bottomRight: {text:'{ptshift0,0.0172}CardConjurer.com', x:0.0647, y:0.9548, width:0.8707, height:0.0143, oneLine:true, font:'mplantin', size:0.0143, color:color, align:'right', outlineWidth:0.003}
+			};
 		} else {
-			await loadBottomInfo({
-				midLeft: {text:'{elemidinfo-set} \u2022 {elemidinfo-language}  {savex}{fontbelerenbsc}{fontsize' + scaleHeight(0.001) + '}{upinline' + scaleHeight(0.0005) + '}\uFFEE{savex2}{elemidinfo-artist}', x:0.0647, y:0.9548, width:0.8707, height:0.0171, oneLine:true, font:'gothammedium', size:0.0171, color: card.bottomInfoColor, outlineWidth:0.003},
-				topLeft: {text:'{elemidinfo-number}', x:0.0647, y:0.9377, width:0.8707, height:0.0171, oneLine:true, font:'gothammedium', size:0.0171, color:card.bottomInfoColor, outlineWidth:0.003},
-				note: {text:'{loadx2}{elemidinfo-note}', x:0.0647, y:0.9377, width:0.8707, height:0.0171, oneLine:true, font:'gothammedium', size:0.0171, color:card.bottomInfoColor, outlineWidth:0.003},
-				rarity: {text:'{loadx}{elemidinfo-rarity}', x:0.0647, y:0.9377, width:0.8707, height:0.0171, oneLine:true, font:'gothammedium', size:0.0171, color:card.bottomInfoColor, outlineWidth:0.003},
-				bottomLeft: {text:'NOT FOR SALE', x:0.0647, y:0.9719, width:0.8707, height:0.0143, oneLine:true, font:'gothammedium', size:0.0143, color:card.bottomInfoColor, outlineWidth:0.003},
-				wizards: {name:'wizards', text:'{ptshift0,0.0172}\u2122 & \u00a9 {elemidinfo-year} Wizards of the Coast', x:0.0647, y:0.9377, width:0.8707, height:0.0167, oneLine:true, font:'mplantin', size:0.0162, color:card.bottomInfoColor, align:'right', outlineWidth:0.003},
-				bottomRight: {text:'{ptshift0,0.0172}CardConjurer.com', x:0.0647, y:0.9548, width:0.8707, height:0.0143, oneLine:true, font:'mplantin', size:0.0143, color:card.bottomInfoColor, align:'right', outlineWidth:0.003}
-			});
+			return {
+				midLeft: {text:'{elemidinfo-set} \u2022 {elemidinfo-language}  {savex}{fontbelerenbsc}{fontsize' + scaleHeight(0.001) + '}{upinline' + scaleHeight(0.0005) + '}\uFFEE{savex2}{elemidinfo-artist}', x:0.0647, y:0.9548, width:0.8707, height:0.0171, oneLine:true, font:'gothammedium', size:0.0171, color:color, outlineWidth:0.003},
+				topLeft: {text:'{elemidinfo-number}', x:0.0647, y:0.9377, width:0.8707, height:0.0171, oneLine:true, font:'gothammedium', size:0.0171, color:color, outlineWidth:0.003},
+				note: {text:'{loadx2}{elemidinfo-note}', x:0.0647, y:0.9377, width:0.8707, height:0.0171, oneLine:true, font:'gothammedium', size:0.0171, color:color, outlineWidth:0.003},
+				rarity: {text:'{loadx}{elemidinfo-rarity}', x:0.0647, y:0.9377, width:0.8707, height:0.0171, oneLine:true, font:'gothammedium', size:0.0171, color:color, outlineWidth:0.003},
+				bottomLeft: {text:'NOT FOR SALE', x:0.0647, y:0.9719, width:0.8707, height:0.0143, oneLine:true, font:'gothammedium', size:0.0143, color:color, outlineWidth:0.003},
+				wizards: {name:'wizards', text:'{ptshift0,0.0172}\u2122 & \u00a9 {elemidinfo-year} Wizards of the Coast', x:0.0647, y:0.9377, width:0.8707, height:0.0167, oneLine:true, font:'mplantin', size:0.0162, color:color, align:'right', outlineWidth:0.003},
+				bottomRight: {text:'{ptshift0,0.0172}CardConjurer.com', x:0.0647, y:0.9548, width:0.8707, height:0.0143, oneLine:true, font:'mplantin', size:0.0143, color:color, align:'right', outlineWidth:0.003}
+			};
 		}
 }
 //Canvas management
@@ -500,6 +503,23 @@ async function finishStartingFrame(frame) {
 	card.frames = JSON.parse(JSON.stringify(frame.layers));
 	card.frames.slice().reverse().forEach(item => addFrame([], item));
 	collectorRarityEdited();
+	rememberNewCard();
+}
+//A copy of the new card, before the user changes anything. Imported decks are based on it (see deckImport.js)
+var newCardTemplate = null; //{card, setSymbol, bottomInfo}, where bottomInfo is the layout for standard frames
+async function rememberNewCard() {
+	await new Promise(resolve => setTimeout(resolve));
+	const template = JSON.parse(JSON.stringify({...card, frames:framesWithoutImages(card.frames)}));
+	//the default set symbol is only positioned once it has loaded
+	if (!setSymbol.complete) {
+		await new Promise(resolve => ['load', 'error'].forEach(type => setSymbol.addEventListener(type, resolve, {once:true})));
+	}
+	['setSymbolSource', 'setSymbolX', 'setSymbolY', 'setSymbolZoom'].forEach(key => template[key] = card[key]);
+	newCardTemplate = {
+		card: template,
+		setSymbol: {width:setSymbol.width, height:setSymbol.height, custom:activeDefaultSetSymbol},
+		bottomInfo: standardBottomInfo('white')
+	};
 }
 //Remembers which pack the card's version came from. Margins are added to a version rather than replacing it
 function frameVersionLoaded() {
@@ -4871,34 +4891,35 @@ function scryfallCardFromText(text) {
   return cardObject;
 }
 
-function changeCardIndex() {
-	var cardToImport = scryfallCard[document.querySelector('#import-index').value];
+//Fills in the text of a card (target) from Scryfall's data. Planeswalker abilities are separate, see planeswalkerAbilitiesOf().
+//Doesn't touch the page, so that it also works for cards that aren't open. See deckImport.js
+function fillCardText(target, cardToImport, includeFlavor = true) {
 	//text
 	var langFontCode = "";
 	if (cardToImport.lang == "ph") {langFontCode = "{fontphyrexian}"}
 	var name = cardToImport.name || '';
 	if (name.startsWith('A-')) { name = name.replace('A-', '{alchemy}'); }
 
-	if (card.text.title) {
-		if (card.version == 'wanted') {
+	if (target.text.title) {
+		if (target.version == 'wanted') {
 			var subtitle = '';
 			var index = name.indexOf(', ');
 
 			if (index > 0) {
-			  card.text.subtitle.text = langFontCode + curlyQuotes(name.substring(index+2));
-			  card.text.title.text = langFontCode + curlyQuotes(name.substring(0, index+1));
+			  target.text.subtitle.text = langFontCode + curlyQuotes(name.substring(index+2));
+			  target.text.title.text = langFontCode + curlyQuotes(name.substring(0, index+1));
 			} else {
-				card.text.title.text = langFontCode + curlyQuotes(name);
-				card.text.subtitle.text = '';
+				target.text.title.text = langFontCode + curlyQuotes(name);
+				target.text.subtitle.text = '';
 			}
 		} else {
-			card.text.title.text = langFontCode + curlyQuotes(name);
+			target.text.title.text = langFontCode + curlyQuotes(name);
 		}
 	}
 
-	if (card.text.nickname) {card.text.nickname.text = cardToImport.flavor_name || '';}
-	if (card.text.mana) {card.text.mana.text = cardToImport.mana_cost || '';}
-	if (card.text.type) {card.text.type.text = langFontCode + cardToImport.type_line || '';}
+	if (target.text.nickname) {target.text.nickname.text = (includeFlavor && cardToImport.flavor_name) || '';}
+	if (target.text.mana) {target.text.mana.text = cardToImport.mana_cost || '';}
+	if (target.text.type) {target.text.type.text = langFontCode + cardToImport.type_line || '';}
 
 	var italicExemptions = ['Boast', 'Cycling', 'Visit', 'Prize', 'I', 'II', 'III', 'IV', 'I, II', 'II, III', 'III, IV', 'I, II, III', 'II, III, IV', 'I, II, III, IV', '• Khans', '• Dragons', '• Mirran', '• Phyrexian', 'Prototype', 'Companion', 'To solve', 'Solved'];
 	var rulesText = (cardToImport.oracle_text || '').replace(/(?:\((?:.*?)\)|[^"\n]+(?= — ))/g, function(a){
@@ -4908,44 +4929,44 @@ function changeCardIndex() {
 	rulesText = curlyQuotes(rulesText).replace(/{Q}/g, '{untap}').replace(/{\u221E}/g, "{inf}").replace(/• /g, '• {indent}');
 	rulesText = rulesText.replace('(If this card is your chosen companion, you may put it into your hand from outside the game for {3} any time you could cast a sorcery.)', '(If this card is your chosen companion, you may put it into your hand from outside the game for {3} as a sorcery.)')
 
-	if (card.text.rules) {
-		if (card.version == 'pokemon') {
+	if (target.text.rules) {
+		if (target.version == 'pokemon') {
 			if (cardToImport.type_line.toLowerCase().includes('creature')) {
-				card.text.rules.text = langFontCode + rulesText;
-				card.text.rulesnoncreature.text = '';
+				target.text.rules.text = langFontCode + rulesText;
+				target.text.rulesnoncreature.text = '';
 
-				card.text.middleStatTitle.text = 'power';
-				card.text.rightStatTitle.text = 'toughness';
+				target.text.middleStatTitle.text = 'power';
+				target.text.rightStatTitle.text = 'toughness';
 
 			} else if (cardToImport.type_line.toLowerCase().includes('planeswalker')) {
-				card.text.rules.text = langFontCode + rulesText;
-				card.text.rulesnoncreature.text = '';
+				target.text.rules.text = langFontCode + rulesText;
+				target.text.rulesnoncreature.text = '';
 
-				card.text.pt.text = '{' + (cardToImport.loyalty || '' + '}');
+				target.text.pt.text = '{' + (cardToImport.loyalty || '' + '}');
 
-				card.text.middleStatTitle.text = '';
-				card.text.rightStatTitle.text = 'loyalty';
+				target.text.middleStatTitle.text = '';
+				target.text.rightStatTitle.text = 'loyalty';
 			} else if (cardToImport.type_line.toLowerCase().includes('battle')) {
-				card.text.rules.text = langFontCode + rulesText;
-				card.text.rulesnoncreature.text = '';
+				target.text.rules.text = langFontCode + rulesText;
+				target.text.rulesnoncreature.text = '';
 
-				card.text.pt.text = '{' + (cardToImport.defense || '' + '}');
+				target.text.pt.text = '{' + (cardToImport.defense || '' + '}');
 
-				card.text.middleStatTitle.text = '';
-				card.text.rightStatTitle.text = 'defense';
+				target.text.middleStatTitle.text = '';
+				target.text.rightStatTitle.text = 'defense';
 			} else {
-				card.text.rulesnoncreature.text = langFontCode + rulesText;
-				card.text.rules.text = '';
+				target.text.rulesnoncreature.text = langFontCode + rulesText;
+				target.text.rules.text = '';
 
-				card.text.middleStatTitle.text = '';
-				card.text.rightStatTitle.text = '';
+				target.text.middleStatTitle.text = '';
+				target.text.rightStatTitle.text = '';
 			}
 			
 		} else {
-			card.text.rules.text = langFontCode + rulesText;
+			target.text.rules.text = langFontCode + rulesText;
 		}
 		
-		if (cardToImport.flavor_text) {
+		if (cardToImport.flavor_text && includeFlavor) {
 			var flavorText = cardToImport.flavor_text;
 			var flavorTextCounter = 1;
 			while (flavorText.includes('*') || flavorText.includes('"')) {
@@ -4959,72 +4980,86 @@ function changeCardIndex() {
 				flavorTextCounter ++;
 			}
 
-			if (card.version == 'pokemon') {
+			if (target.version == 'pokemon') {
 				if (cardToImport.type_line.toLowerCase().includes('creature')) {
-					card.text.rules.text += '{flavor}';
-					card.text.rules.text += curlyQuotes(flavorText.replace('\n', '{lns}'));
+					target.text.rules.text += '{flavor}';
+					target.text.rules.text += curlyQuotes(flavorText.replace('\n', '{lns}'));
 				} else {
-					card.text.rules.text += '{flavor}';
-					card.text.rulesnoncreature.text += curlyQuotes(flavorText.replace('\n', '{lns}'));
+					target.text.rules.text += '{flavor}';
+					target.text.rulesnoncreature.text += curlyQuotes(flavorText.replace('\n', '{lns}'));
 				}
 				
 			} else {
-				card.text.rules.text += '{flavor}';
-				card.text.rules.text += curlyQuotes(flavorText.replace('\n', '{lns}'));
+				target.text.rules.text += '{flavor}';
+				target.text.rules.text += curlyQuotes(flavorText.replace('\n', '{lns}'));
 			}
 
 			
 		}
-	} else if (card.text.case) {
+	} else if (target.text.case) {
 		rulesText = rulesText.replace(/(\r\n|\r|\n)/g, '//{bar}//');
-		card.text.case.text = langFontCode + rulesText;
+		target.text.case.text = langFontCode + rulesText;
 	}
 
-	if (card.text.pt) {
-		if (card.version == 'invocation') {
-			card.text.pt.text = cardToImport.power + '\n' + cardToImport.toughness || '';
-		} else if (card.version == 'pokemon') {
-			card.text.middleStat.text = '{' + (cardToImport.power || '') + '}';
-			card.text.pt.text = '{' + (cardToImport.toughness || '') + '}';
+	if (target.text.pt) {
+		if (target.version == 'invocation') {
+			target.text.pt.text = cardToImport.power + '\n' + cardToImport.toughness || '';
+		} else if (target.version == 'pokemon') {
+			target.text.middleStat.text = '{' + (cardToImport.power || '') + '}';
+			target.text.pt.text = '{' + (cardToImport.toughness || '') + '}';
 
-			if (card.text.middleStat && card.text.middleStat.text == '{}') {card.text.middleStat.text = '';}
+			if (target.text.middleStat && target.text.middleStat.text == '{}') {target.text.middleStat.text = '';}
 		} else {
-			card.text.pt.text = cardToImport.power + '/' + cardToImport.toughness || '';
+			target.text.pt.text = cardToImport.power + '/' + cardToImport.toughness || '';
 		}
 	}
-	if (card.text.pt && card.text.pt.text == undefined + '/' + undefined) {card.text.pt.text = '';}
-	if (card.text.pt && card.text.pt.text == undefined + '\n' + undefined) {card.text.pt.text = '';}
-	if (card.text.pt && card.text.pt.text == '{}') {card.text.pt.text = '';}
+	if (target.text.pt && target.text.pt.text == undefined + '/' + undefined) {target.text.pt.text = '';}
+	if (target.text.pt && target.text.pt.text == undefined + '\n' + undefined) {target.text.pt.text = '';}
+	if (target.text.pt && target.text.pt.text == '{}') {target.text.pt.text = '';}
+	if (target.version.includes('saga')) {
+		target.text.ability0.text = cardToImport.oracle_text.replace('(', '{i}(').replace(')', '){/i}') || '';
+	} else if (target.version.includes('battle')) {
+		target.text.defense.text = cardToImport.defense || '';
+	}
+}
+//Up to four {cost, text}
+function planeswalkerAbilitiesOf(cardToImport) {
+	var planeswalkerAbilities = (cardToImport.oracle_text || '').split('\n');
+	while (planeswalkerAbilities.length > 4) {
+		var newAbility = planeswalkerAbilities[planeswalkerAbilities.length - 2] + '\n' + planeswalkerAbilities.pop();
+		planeswalkerAbilities[planeswalkerAbilities.length - 1] = newAbility;
+	}
+	return planeswalkerAbilities.map(ability => {
+		const separator = ability.indexOf(': ');
+		//other abilities can contain a colon too, but only loyalty costs look like this
+		const cost = separator > 0 && /^[+\-\u2212]?[0-9X]+$/.test(ability.slice(0, separator)) ? ability.slice(0, separator) : '';
+		return {
+			cost: cost.replace('\u2212', '-'),
+			text: (cost ? ability.slice(separator + 2) : ability).replace('(', '{i}(').replace(')', '){/i}')
+		};
+	});
+}
+function changeCardIndex() {
+	var cardToImport = scryfallCard[document.querySelector('#import-index').value];
+	fillCardText(card, cardToImport);
 	if (card.version.includes('planeswalker')) {
 		card.text.loyalty.text = cardToImport.loyalty || '';
-		var planeswalkerAbilities = cardToImport.oracle_text.split('\n');
-		while (planeswalkerAbilities.length > 4) {
-			var newAbility = planeswalkerAbilities[planeswalkerAbilities.length - 2] + '\n' + planeswalkerAbilities.pop();
-			planeswalkerAbilities[planeswalkerAbilities.length - 1] = newAbility;
-		}
+		var planeswalkerAbilities = planeswalkerAbilitiesOf(cardToImport);
 		for (var i = 0; i < 4; i ++) {
 			if (planeswalkerAbilities[i]) {
-				var planeswalkerAbility = planeswalkerAbilities[i].replace(': ', 'splitstring').split('splitstring');
-				if (!planeswalkerAbility[1]) {
-					planeswalkerAbility = ['', planeswalkerAbility[0]];
-				}
-				card.text['ability' + i].text = planeswalkerAbility[1].replace('(', '{i}(').replace(')', '){/i}');
+				card.text['ability' + i].text = planeswalkerAbilities[i].text;
 				if (card.version == 'planeswalkerTall' || card.version == 'planeswalkerCompleated') {
 					document.querySelector('#planeswalker-height-' + i).value = Math.round(scaleHeight(0.3572) / planeswalkerAbilities.length);
 				} else {
 					document.querySelector('#planeswalker-height-' + i).value = Math.round(scaleHeight(0.2915) / planeswalkerAbilities.length);
 				}
-				document.querySelector('#planeswalker-cost-' + i).value = planeswalkerAbility[0].replace('\u2212', '-');
+				document.querySelector('#planeswalker-cost-' + i).value = planeswalkerAbilities[i].cost;
 			} else {
 				card.text['ability' + i].text = '';
 				document.querySelector('#planeswalker-height-' + i).value = 0;
 			}
 		}
 		planeswalkerEdited();
-	} else if (card.version.includes('saga')) {
-		card.text.ability0.text = cardToImport.oracle_text.replace('(', '{i}(').replace(')', '){/i}') || '';
-	} else if (card.version.includes('battle')) {
-		card.text.defense.text = cardToImport.defense || '';
 	}
 	document.querySelector('#text-editor').value = card.text[Object.keys(card.text)[selectedTextIndex]].text;
 	document.querySelector('#text-editor-font-size').value = 0;
@@ -5100,7 +5135,7 @@ function changeCardIndex() {
 	}
 }
 //Saved cards are kept in a folder on this computer if possible, and otherwise in the browser. See cardStorage.js
-var savedAs = null; //{name, title} of the card being edited, to suggest the same name when it's saved again
+var savedAs = null; //{name, title, deck} of the card being edited, to suggest the same name (and use the same deck) when it's saved again
 var latestCardLoad = 0; //so that a slow card can't replace one that was selected after it
 function plainText(text) {
 	return new Option(text).innerHTML;
@@ -5123,13 +5158,22 @@ async function loadAvailableCards() {
 		if (select.dataset.contents == contents) {return;}
 		select.dataset.contents = contents;
 		const options = (names, store) => names.map(name => {
-			const option = new Option(name);
+			const option = new Option(CardStorage[store].splitName(name).name, name);
 			option.dataset.store = store;
 			return option;
 		});
 		const none = new Option('None selected', '', true, true);
 		none.disabled = true;
-		select.replaceChildren(none, ...options(folderCards, 'folder'));
+		const deckOf = name => CardStorage.folder.splitName(name).deck;
+		select.replaceChildren(none, ...options(folderCards.filter(name => !deckOf(name)), 'folder'));
+		const decks = CardStorage.folder.decks || [];
+		decks.forEach(deck => {
+			const group = document.createElement('optgroup');
+			group.label = deck;
+			group.append(...options(folderCards.filter(name => deckOf(name) == deck), 'folder'));
+			select.append(group);
+		});
+		document.querySelector('#deck-import-decks').replaceChildren(...decks.map(deck => new Option(deck, deck)));
 		if (hasFolder && browserCards.length) {
 			const group = document.createElement('optgroup');
 			group.label = 'Saved in this browser';
@@ -5166,28 +5210,29 @@ function importChanged() {
 	fetchScryfallData(document.querySelector("#import-name").value, importCard, unique);
 }
 //Asks before replacing a card. Returns the name that the card was saved under
-async function storeCard(store, name, data) {
-	var result = await store.save(name, data);
+async function storeCard(store, name, data, deck = null) {
+	var result = await store.save(name, data, false, deck);
 	if (result.conflict) {
-		if (confirm('Would you like to overwrite your card previously saved as "' + result.conflict + '"?\n(Clicking "cancel" will affix a version number)')) {
-			result = await store.save(result.conflict, data, true);
+		if (confirm('Would you like to overwrite your card previously saved as "' + result.conflict + '"' + (deck ? ' in the deck "' + deck + '"' : '') + '?\n(Clicking "cancel" will affix a version number)')) {
+			result = await store.save(result.conflict, data, true, deck);
 		} else {
-			result = await store.save(result.suggestion, data);
+			result = await store.save(result.suggestion, data, false, deck);
 		}
 	}
 	return result.name;
 }
 async function saveCard() {
 	const title = getCardName();
-	const name = prompt('Enter the name you would like to save your card under:', savedAs?.title == title ? savedAs.name : title);
+	const deck = savedAs?.deck || null; //cards stay in their deck
+	const name = prompt('Enter the name you would like to save your card under' + (deck ? ' in the deck "' + deck + '"' : '') + ':', savedAs?.title == title ? savedAs.name : title);
 	if (!name || !name.trim()) {return;}
 	const cardToSave = {...JSON.parse(JSON.stringify(card)), frames:framesWithoutImages(card.frames)};
 	try {
 		const store = await cardStore();
 		//the browser doesn't have enough space for copies of images
 		const failed = store == CardStorage.folder ? await CardStorage.embedImages(cardToSave) : [];
-		const savedName = await storeCard(store, name, cardToSave);
-		savedAs = {name:savedName, title:title};
+		const savedName = await storeCard(store, name, cardToSave, deck);
+		savedAs = {name:savedName, title:title, deck:deck};
 		notify('Saved "' + plainText(savedName) + '".', 3);
 		if (failed.length) {
 			notify('These images could not be copied, so the saved card still depends on their original location:<br>' + failed.map(plainText).join('<br>'));
@@ -5201,7 +5246,8 @@ async function loadCard(selectedCardKey, store) {
 	const request = ++latestCardLoad;
 	var loaded;
 	try {
-		loaded = await (store || await cardStore()).load(selectedCardKey);
+		store = store || await cardStore();
+		loaded = await store.load(selectedCardKey);
 	} catch (error) {
 		storageFailed('"' + selectedCardKey + '" failed to load.', error);
 		return;
@@ -5214,7 +5260,7 @@ async function loadCard(selectedCardKey, store) {
 	document.querySelector('#frame-list').innerHTML = null;
 	//replace the existing card with the new one
 	card = loaded.card;
-	savedAs = {name:selectedCardKey, title:getCardName()};
+	savedAs = {...store.splitName(selectedCardKey), title:getCardName()};
 	//load values from card into html inputs
 	document.querySelector('#info-number').value = card.infoNumber;
 	document.querySelector('#info-rarity').value = card.infoRarity;
@@ -5305,7 +5351,8 @@ async function downloadSavedCards() {
 		//kept in pieces, because all of the images together can be too much for a single string
 		const pieces = [];
 		for (const {store, name} of await allSavedCards()) {
-			pieces.push(pieces.length ? ',' : '[', JSON.stringify({key:name, data:(await store.load(name)).card}));
+			const {deck, name:key} = store.splitName(name);
+			pieces.push(pieces.length ? ',' : '[', JSON.stringify({key:key, deck:deck || undefined, data:(await store.load(name)).card}));
 		}
 		if (!pieces.length) {return;}
 		var download = document.createElement('a');
@@ -5323,7 +5370,7 @@ async function uploadSavedCards(event) {
 	try {
 		const store = await cardStore();
 		for (const item of JSON.parse(await input.files[0].text())) {
-			await storeCard(store, item.key, item.data);
+			await storeCard(store, item.key, item.data, store == CardStorage.folder ? item.deck : null);
 		}
 	} catch (error) {
 		storageFailed('Some cards could not be uploaded.', error);

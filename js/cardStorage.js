@@ -7,6 +7,9 @@
 //	load(name)					{card, missing}, where missing lists the image files that couldn't be found
 //	save(name, card, overwrite)	{name}, or {conflict, suggestion} if there already is a card with that name
 //	remove(name)
+//
+//In the folder, cards can be grouped into decks. The name of a card in a deck is "deck/card", except when saving:
+//that takes (and returns) the card's own name, with the deck as an extra argument. See splitName()
 window.CardStorage = window.CardStorage || (function() {
 	async function request(method, path, body) {
 		var response;
@@ -24,17 +27,24 @@ window.CardStorage = window.CardStorage || (function() {
 	}
 	const folder = {
 		path: null,
+		decks: null, //the names of all decks. Stays null if the launcher is too old to support them
 		async names() {
 			const result = await request('GET', 'cards');
 			if (!Array.isArray(result.cards)) {throw new Error('This server can\'t save cards.');}
 			this.path = result.folder;
+			this.decks = result.decks || null;
 			return result.cards;
 		},
 		load(name) {
 			return request('GET', 'cards/' + encodeURIComponent(name));
 		},
-		async save(name, card, overwrite = false) {
-			const result = await request('PUT', 'cards/' + encodeURIComponent(name) + (overwrite ? '?overwrite=1' : ''), JSON.stringify(card));
+		async save(name, card, overwrite = false, deck = null) {
+			//an older launcher would ignore the deck, and mix its cards with the others
+			if (deck && !this.decks) {throw new Error('This launcher is too old to save cards in decks. Close every launcher window, then start the latest one.');}
+			const options = new URLSearchParams();
+			if (overwrite) {options.set('overwrite', 1);}
+			if (deck) {options.set('deck', deck);}
+			const result = await request('PUT', 'cards/' + encodeURIComponent(name) + '?' + options, JSON.stringify(card));
 			return result.suggestion ? {conflict:result.name, suggestion:result.suggestion} : result;
 		},
 		remove(name) {
@@ -42,6 +52,10 @@ window.CardStorage = window.CardStorage || (function() {
 		},
 		open() {
 			return request('POST', 'open-folder');
+		},
+		splitName(name) {
+			const slash = name.indexOf('/');
+			return slash < 0 ? {deck:null, name:name} : {deck:name.slice(0, slash), name:name.slice(slash + 1)};
 		}
 	};
 
@@ -72,6 +86,9 @@ window.CardStorage = window.CardStorage || (function() {
 				throw new Error('You have exceeded your browser\'s 5MB of local storage. Start Card Conjurer with launcher.exe or launcher.py to save cards to a folder instead, which has no limit. If you already did, an older launcher is still running: close every launcher window, start it once, then save again. Your card will stay on this page.');
 			}
 			return {name:name};
+		},
+		splitName(name) {
+			return {deck:null, name:name};
 		},
 		async remove(name) {
 			localStorage.setItem('cardKeys', JSON.stringify((await this.names()).filter(other => other != name)));

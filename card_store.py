@@ -9,6 +9,15 @@ Every card is a folder that holds card.json and the images the card uses:
             art.jpg
             set-symbol.svg
 
+Cards can also be grouped into decks, which are folders of cards. The same card can be in several decks:
+
+    Saved Cards/
+        Goblins/
+            Lightning Bolt/
+                card.json
+
+A card in a deck is identified as "Goblins/Lightning Bolt". Names never contain a slash themselves (see safe_name).
+
 The folder's name is the card's name, so cards can be renamed, copied, and backed up with a file manager.
 The Card Creator sends and receives cards with their images embedded as data URLs. This module turns those
 into files and back again.
@@ -115,13 +124,35 @@ class CardStore:
         self.folder = os.path.abspath(folder or default_folder())
         self.lock = threading.RLock()
 
-    def names(self):
+    @staticmethod
+    def _cards_in(folder):
         try:
-            with os.scandir(self.folder) as entries:
+            with os.scandir(folder) as entries:
                 found = [entry.name for entry in entries if os.path.isfile(os.path.join(entry.path, CARD_FILE))]
-        except FileNotFoundError:
+        except (FileNotFoundError, NotADirectoryError):
             return []
         return sorted(found, key=str.casefold)
+
+    def decks(self):
+        """Returns {deck: names of its cards}. A folder is a deck if it holds cards, and isn't a card itself."""
+        try:
+            with os.scandir(self.folder) as entries:
+                folders = [entry for entry in entries if entry.is_dir()]
+        except FileNotFoundError:
+            return {}
+        found = {}
+        for entry in sorted(folders, key=lambda entry: entry.name.casefold()):
+            if not os.path.isfile(os.path.join(entry.path, CARD_FILE)):
+                cards = self._cards_in(entry.path)
+                if cards:
+                    found[entry.name] = cards
+        return found
+
+    def names(self):
+        """Every card. The ones in decks come last, as "deck/card"."""
+        return self._cards_in(self.folder) + [
+            "%s/%s" % (deck, card) for deck, cards in self.decks().items() for card in cards
+        ]
 
     def make_folder(self):
         os.makedirs(self.folder, exist_ok=True)
@@ -131,7 +162,7 @@ class CardStore:
         # Comparing with the real folders means that a name can never point outside of the store
         if name not in self.names():
             raise CardError('There is no saved card named "%s".' % name)
-        return os.path.join(self.folder, name)
+        return os.path.join(self.folder, *name.split("/"))
 
     def _read(self, path):
         with open(os.path.join(path, CARD_FILE), encoding="utf-8") as file:
@@ -177,14 +208,30 @@ class CardStore:
                 raise CardError('"%s" could not be read, because its %s is damaged.' % (name, CARD_FILE)) from error
             return card, sorted(set(missing))
 
-    def save(self, name, card, overwrite=False):
-        """Returns the name that the card was saved under."""
+    def _deck_folder(self, deck):
+        """The folder for a deck, which may not exist yet."""
+        deck = safe_name(deck)
+        for card in self._cards_in(self.folder):
+            if card.casefold() == deck.casefold():
+                raise CardError('There is already a saved card named "%s", so a deck can\'t have that name.' % card)
+        return os.path.join(self.folder, deck)
+
+    def save(self, name, card, overwrite=False, deck=None):
+        """Returns the name that the card was saved under (without its deck)."""
         if not isinstance(card, dict):
             raise CardError("That isn't a card.")
         name = safe_name(name)
         with self.lock:
             # Windows and macOS ignore case in folder names, so do the same everywhere
-            existing = {other.casefold(): other for other in self.names()}
+            folder = self._deck_folder(deck) if deck else self.folder
+            existing = {other.casefold(): other for other in self._cards_in(folder)}
+            if not deck:
+                # A card in the same folder as a deck would hide the deck
+                decks = {other.casefold() for other in self.decks()}
+                base, number = name, 1
+                while name.casefold() in decks:
+                    name = "%s (%d)" % (base, number)
+                    number += 1
             if name.casefold() in existing:
                 name = existing[name.casefold()]
                 if not overwrite:
@@ -192,7 +239,7 @@ class CardStore:
                     while ("%s (%d)" % (name, number)).casefold() in existing:
                         number += 1
                     raise CardExists(name, "%s (%d)" % (name, number))
-            path = os.path.join(self.folder, name)
+            path = os.path.join(folder, name)
             os.makedirs(path, exist_ok=True)
             self._write(path, card)
             return name
@@ -255,5 +302,7 @@ class CardStore:
                 except FileNotFoundError:
                     pass
             os.remove(os.path.join(path, CARD_FILE))
-            if not os.listdir(path):
+            # Also removes the deck's folder along with its last card
+            while path != self.folder and not os.listdir(path):
                 os.rmdir(path)
+                path = os.path.dirname(path)

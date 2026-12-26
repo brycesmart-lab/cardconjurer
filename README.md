@@ -97,6 +97,16 @@ Settings are saved in your browser. For developers: settings are defined in `js/
 
 Start Card Conjurer with `launcher.exe` (Windows) or `python3 launcher.py` (any system with Python 3) to save your works in progress as files. They go in `Card Conjurer/Saved Cards` in your user folder, with one folder per card that holds its images and a `card.json` file. Use **Open Folder** in the Import/Save tab to see them. The only limit is the free space on your drive.
 
+### Importing a deck
+
+Paste a decklist into the Import/Save tab to save a card for everything in it, with the name, mana cost, type, rules text, power/toughness, and loyalty filled in from Scryfall. Nicknames and flavor text are left out. The cards start with your default frame, and planeswalkers with the standard planeswalker frame version.
+
+* Each deck has its own folder in `Saved Cards`, so the same card can have different art in different decks. A card that you load from a deck is saved back to that deck.
+* Basic lands are skipped. So are cards that the deck already has, so importing an updated list only adds what's new.
+* Each side of a double-faced card, and each half of a split or adventure card, is saved as its own card.
+
+This needs the launcher. For developers: it's in `js/deckImport.js`.
+
 To use another location, set the `CARD_CONJURER_SAVES` environment variable to a folder before starting the launcher.
 
 Cards are saved in your browser (up to about 5MB in total) if you run the site another way, such as with Docker, or with `launcher-macos` or `launcher-linux`, which were built before this feature was added. Cards that are already in your browser can be moved to the folder from the Import/Save tab.
