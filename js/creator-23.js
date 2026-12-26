@@ -849,10 +849,48 @@ var autoFramePack;
 function autoFrame() {
 	var frame = document.querySelector('#autoFrame').value;
 	if (frame == 'false') { autoFramePack = null; return; }
+	//planeswalkers, sagas and so on have other frames
+	if (!card.text.type || !card.text.mana || !card.text.pt) {return;}
 
+	const layers = autoFrameLayers(frame, card);
+	//clear the draggable frames
+	document.querySelector('#frame-list').innerHTML = null;
+	card.frames = layers;
+	card.frames.slice().reverse().forEach(item => addFrame([], item));
+
+	if (autoFramePack != frame) {
+		loadScript('/js/frames/pack' + frame + '.js');
+		autoFramePack = frame;
+	}
+}
+//The frame packs that can be colored automatically
+const autoFrameStyles = {
+	'M15Regular-1': autoM15Frame,
+	'M15RegularNew': autoM15NewFrame,
+	'M15Eighth': autoM15EighthFrame,
+	'M15EighthUB': autoM15EighthUBFrame,
+	'UB': autoUBFrame,
+	'UBNew': autoUBNewFrame,
+	'FullArtNew': autoFullArtNewFrame,
+	'Circuit': autoCircuitFrame,
+	'Etched': autoEtchedFrame,
+	'Praetors': autoPhyrexianFrame,
+	'Seventh': autoSeventhEditionFrame,
+	'M15BoxTopper': (...details) => autoExtendedArtFrame(...details, false),
+	'M15ExtendedArtShort': (...details) => autoExtendedArtFrame(...details, true),
+	'8th': auto8thEditionFrame,
+	'Borderless': autoBorderlessFrame,
+	'M15Nickname': autoNicknameFrame
+};
+//Returns the frame images that suit a card's text, topmost first (the format of card.frames). They replace the card's own,
+//except for extensions and such, which are included. Doesn't touch the page, so that it also works for cards that aren't open
+function autoFrameLayers(pack, target, colors = autoFrameColors(target)) {
+	return autoFrameStyles[pack](target, colors, target.text.mana.text, target.text.type.text, target.text.pt?.text || '');
+}
+function autoFrameColors(target) {
 	var colors = [];
-	if (card.text.type.text.toLowerCase().includes('land')) {
-		var rules = card.text.rules.text;
+	if (target.text.type.text.toLowerCase().includes('land')) {
+		var rules = target.text.rules?.text || '';
 		var flavorIndex = rules.indexOf('{flavor}');
 		if (flavorIndex == -1) {
 			flavorIndex = rules.indexOf('{oldflavor}');
@@ -880,19 +918,19 @@ function autoFrame() {
 			}
 		});
 
-		if (!colors.includes('W') && (rules.toLowerCase().includes('plains') || card.text.type.text.toLowerCase().includes('plains'))) {
+		if (!colors.includes('W') && (rules.toLowerCase().includes('plains') || target.text.type.text.toLowerCase().includes('plains'))) {
 			colors.push('W');
 		}
-		if (!colors.includes('U') && (rules.toLowerCase().includes('island') || card.text.type.text.toLowerCase().includes('island'))) {
+		if (!colors.includes('U') && (rules.toLowerCase().includes('island') || target.text.type.text.toLowerCase().includes('island'))) {
 			colors.push('U');
 		}
-		if (!colors.includes('B') && (rules.toLowerCase().includes('swamp') || card.text.type.text.toLowerCase().includes('swamp'))) {
+		if (!colors.includes('B') && (rules.toLowerCase().includes('swamp') || target.text.type.text.toLowerCase().includes('swamp'))) {
 			colors.push('B');
 		}
-		if (!colors.includes('R') && (rules.toLowerCase().includes('mountain') || card.text.type.text.toLowerCase().includes('mountain'))) {
+		if (!colors.includes('R') && (rules.toLowerCase().includes('mountain') || target.text.type.text.toLowerCase().includes('mountain'))) {
 			colors.push('R');
 		}
-		if (!colors.includes('G') && (rules.toLowerCase().includes('forest') || card.text.type.text.toLowerCase().includes('forest'))) {
+		if (!colors.includes('G') && (rules.toLowerCase().includes('forest') || target.text.type.text.toLowerCase().includes('forest'))) {
 			colors.push('G');
 		}
 
@@ -911,68 +949,12 @@ function autoFrame() {
 
 
 	} else {
-		colors = [...new Set(card.text.mana.text.toUpperCase().split('').filter(char => ['W', 'U', 'B', 'R', 'G'].includes(char)))];
+		colors = [...new Set(target.text.mana.text.toUpperCase().split('').filter(char => ['W', 'U', 'B', 'R', 'G'].includes(char)))];
 	}
-
-	var group;
-	if (frame == 'M15Regular-1') {
-		autoM15Frame(colors, card.text.mana.text, card.text.type.text, card.text.pt.text);
-		group = 'Standard-3';
-	} else if (frame == 'M15RegularNew') {
-		autoM15NewFrame(colors, card.text.mana.text, card.text.type.text, card.text.pt.text);
-		group = 'Accurate';
-	} else if (frame == 'M15Eighth') {
-		autoM15EighthFrame(colors, card.text.mana.text, card.text.type.text, card.text.pt.text);
-		group = 'Custom';
-	} else if (frame == 'M15EighthUB') {
-		autoM15EighthUBFrame(colors, card.text.mana.text, card.text.type.text, card.text.pt.text);
-		group = 'Custom';
-	} else if (frame == 'UB') {
-		autoUBFrame(colors, card.text.mana.text, card.text.type.text, card.text.pt.text);
-		group = 'Showcase-5';
-	} else if (frame == 'UBNew') {
-		autoUBNewFrame(colors, card.text.mana.text, card.text.type.text, card.text.pt.text);
-		group = 'Accurate';
-	} else if (frame == 'FullArtNew') {
-		autoFullArtNewFrame(colors, card.text.mana.text, card.text.type.text, card.text.pt.text);
-		group = 'Accurate';
-	} else if (frame == 'Circuit') {
-		autoCircuitFrame(colors, card.text.mana.text, card.text.type.text, card.text.pt.text);
-		group = 'Custom';
-	} else if (frame == 'Etched') {
-		group = 'Showcase-5';
-		autoEtchedFrame(colors, card.text.mana.text, card.text.type.text, card.text.pt.text);
-	} else if (frame == 'Praetors') {
-		group = 'Showcase-5';
-		autoPhyrexianFrame(colors, card.text.mana.text, card.text.type.text, card.text.pt.text);
-	} else if (frame == 'Seventh') {
-		group = 'Misc-2';
-		autoSeventhEditionFrame(colors, card.text.mana.text, card.text.type.text, card.text.pt.text);
-	} else if (frame == 'M15BoxTopper') {
-		group = 'Showcase-5';
-		autoExtendedArtFrame(colors, card.text.mana.text, card.text.type.text, card.text.pt.text, false);
-	} else if (frame == 'M15ExtendedArtShort') {
-		group = 'Showcase-5';
-		autoExtendedArtFrame(colors, card.text.mana.text, card.text.type.text, card.text.pt.text, true);
-	} else if (frame == '8th') {
-		group = 'Misc-2';
-		auto8thEditionFrame(colors, card.text.mana.text, card.text.type.text, card.text.pt.text, false);
-	} else if (frame == 'Borderless') {
-		group = 'Showcase-5';
-		autoBorderlessFrame(colors, card.text.mana.text, card.text.type.text, card.text.pt.text);
-	}
-
-	if (autoFramePack != frame) {
-		loadScript('/js/frames/pack' + frame + '.js');
-		autoFramePack = frame;
-	}
+	return colors;
 }
-async function autoUBFrame(colors, mana_cost, type_line, power) {
-	var frames = card.frames.filter(frame => frame.name.includes('Extension') || frame.name.includes('Gray Holo Stamp') || frame.name.includes('Gold Holo Stamp'));
-
-	//clear the draggable frames
-	card.frames = [];
-	document.querySelector('#frame-list').innerHTML = null;
+function autoUBFrame(target, colors, mana_cost, type_line, power) {
+	var frames = target.frames.filter(frame => frame.name.includes('Extension') || frame.name.includes('Gray Holo Stamp') || frame.name.includes('Gold Holo Stamp'));
 
 	var properties = cardFrameProperties(colors, mana_cost, type_line, power);
 
@@ -1008,27 +990,20 @@ async function autoUBFrame(colors, mana_cost, type_line, power) {
 	frames.push(makeUBFrameByLetter(properties.frame, 'Frame', false));
 	frames.push(makeUBFrameByLetter(properties.frame, 'Border', false));
 
-	if (card.text.pt && type_line.includes('Vehicle') && !card.text.pt.text.includes('fff')) {
-		card.text.pt.text = '{fontcolor#fff}' + card.text.pt.text;
+	if (target.text.pt && type_line.includes('Vehicle') && !target.text.pt.text.includes('fff')) {
+		target.text.pt.text = '{fontcolor#fff}' + target.text.pt.text;
 	}
 
-	card.frames = frames;
-	card.frames.reverse();
-	await card.frames.forEach(item => addFrame([], item));
-	card.frames.reverse();
+	return frames;
 }
-async function autoUBNewFrame(colors, mana_cost, type_line, power) {
-	autoM15NewFrame(colors, mana_cost, type_line, power, 'ub');
+function autoUBNewFrame(target, colors, mana_cost, type_line, power) {
+	return autoM15NewFrame(target, colors, mana_cost, type_line, power, 'ub');
 }
-async function autoFullArtNewFrame(colors, mana_cost, type_line, power) {
-	autoM15NewFrame(colors, mana_cost, type_line, power, 'fullart');
+function autoFullArtNewFrame(target, colors, mana_cost, type_line, power) {
+	return autoM15NewFrame(target, colors, mana_cost, type_line, power, 'fullart');
 }
-async function autoCircuitFrame(colors, mana_cost, type_line, power) {
-	var frames = card.frames.filter(frame => frame.name.includes('Extension') || frame.name.includes('Gray Holo Stamp') || frame.name.includes('Gold Holo Stamp'));
-
-	//clear the draggable frames
-	card.frames = [];
-	document.querySelector('#frame-list').innerHTML = null;
+function autoCircuitFrame(target, colors, mana_cost, type_line, power) {
+	var frames = target.frames.filter(frame => frame.name.includes('Extension') || frame.name.includes('Gray Holo Stamp') || frame.name.includes('Gold Holo Stamp'));
 
 	var properties = cardFrameProperties(colors, mana_cost, type_line, power);
 
@@ -1060,21 +1035,14 @@ async function autoCircuitFrame(colors, mana_cost, type_line, power) {
 	frames.push(makeCircuitFrameByLetter(properties.frame, 'Frame', false));
 	frames.push(makeCircuitFrameByLetter(properties.frame, 'Border', false));
 
-	if (card.text.pt && type_line.includes('Vehicle') && !card.text.pt.text.includes('fff')) {
-		card.text.pt.text = '{fontcolor#fff}' + card.text.pt.text;
+	if (target.text.pt && type_line.includes('Vehicle') && !target.text.pt.text.includes('fff')) {
+		target.text.pt.text = '{fontcolor#fff}' + target.text.pt.text;
 	}
 
-	card.frames = frames;
-	card.frames.reverse();
-	await card.frames.forEach(item => addFrame([], item));
-	card.frames.reverse();
+	return frames;
 }
-async function autoM15Frame(colors, mana_cost, type_line, power) {
-	var frames = card.frames.filter(frame => frame.name.includes('Extension'));
-
-	//clear the draggable frames
-	card.frames = [];
-	document.querySelector('#frame-list').innerHTML = null;
+function autoM15Frame(target, colors, mana_cost, type_line, power) {
+	var frames = target.frames.filter(frame => frame.name.includes('Extension'));
 
 	var properties = cardFrameProperties(colors, mana_cost, type_line, power);
 	var style = 'regular';
@@ -1118,26 +1086,19 @@ async function autoM15Frame(colors, mana_cost, type_line, power) {
 	frames.push(makeM15FrameByLetter(properties.frame, 'Frame', false, style));
 	frames.push(makeM15FrameByLetter(properties.frame, 'Border', false, style));
 
-	if (card.text.pt && type_line.includes('Vehicle') && !card.text.pt.text.includes('fff')) {
-		card.text.pt.text = '{fontcolor#fff}' + card.text.pt.text;
+	if (target.text.pt && type_line.includes('Vehicle') && !target.text.pt.text.includes('fff')) {
+		target.text.pt.text = '{fontcolor#fff}' + target.text.pt.text;
 	}
 
-	card.frames = frames;
-	card.frames.reverse();
-	await card.frames.forEach(item => addFrame([], item));
-	card.frames.reverse();
+	return frames;
 }
-async function autoM15NewFrame(colors, mana_cost, type_line, power, style = 'regular') {
+function autoM15NewFrame(target, colors, mana_cost, type_line, power, style = 'regular') {
 	var frames;
 	if (style == 'ub') {
-		frames = card.frames.filter(frame => frame.name.includes('Extension') || frame.name.includes('Gray Holo Stamp'));
+		frames = target.frames.filter(frame => frame.name.includes('Extension') || frame.name.includes('Gray Holo Stamp'));
 	} else {
-		frames = card.frames.filter(frame => frame.name.includes('Extension'));
+		frames = target.frames.filter(frame => frame.name.includes('Extension'));
 	}
-
-	//clear the draggable frames
-	card.frames = [];
-	document.querySelector('#frame-list').innerHTML = null;
 
 	var properties = cardFrameProperties(colors, mana_cost, type_line, power);
 	if (style != 'ub' && style != 'fullart') {
@@ -1191,21 +1152,14 @@ async function autoM15NewFrame(colors, mana_cost, type_line, power, style = 'reg
 	frames.push(makeM15NewFrameByLetter(properties.frame, 'Frame', false, style));
 	frames.push(makeM15NewFrameByLetter(properties.frame, 'Border', false, style));
 
-	if (card.text.pt && type_line.includes('Vehicle') && !card.text.pt.text.includes('fff')) {
-		card.text.pt.text = '{fontcolor#fff}' + card.text.pt.text;
+	if (target.text.pt && type_line.includes('Vehicle') && !target.text.pt.text.includes('fff')) {
+		target.text.pt.text = '{fontcolor#fff}' + target.text.pt.text;
 	}
 
-	card.frames = frames;
-	card.frames.reverse();
-	await card.frames.forEach(item => addFrame([], item));
-	card.frames.reverse();
+	return frames;
 }
-async function autoM15EighthFrame(colors, mana_cost, type_line, power) {
-	var frames = card.frames.filter(frame => frame.name.includes('Extension'));
-
-	//clear the draggable frames
-	card.frames = [];
-	document.querySelector('#frame-list').innerHTML = null;
+function autoM15EighthFrame(target, colors, mana_cost, type_line, power) {
+	var frames = target.frames.filter(frame => frame.name.includes('Extension'));
 
 	var properties = cardFrameProperties(colors, mana_cost, type_line, power);
 	var style = 'regular';
@@ -1249,21 +1203,14 @@ async function autoM15EighthFrame(colors, mana_cost, type_line, power) {
 	frames.push(makeM15EighthFrameByLetter(properties.frame, 'Frame', false, style));
 	frames.push(makeM15EighthFrameByLetter(properties.frame, 'Border', false, style));
 
-	if (card.text.pt && type_line.includes('Vehicle') && !card.text.pt.text.includes('fff')) {
-		card.text.pt.text = '{fontcolor#fff}' + card.text.pt.text;
+	if (target.text.pt && type_line.includes('Vehicle') && !target.text.pt.text.includes('fff')) {
+		target.text.pt.text = '{fontcolor#fff}' + target.text.pt.text;
 	}
 
-	card.frames = frames;
-	card.frames.reverse();
-	await card.frames.forEach(item => addFrame([], item));
-	card.frames.reverse();
+	return frames;
 }
-async function autoM15EighthUBFrame(colors, mana_cost, type_line, power) {
-	var frames = card.frames.filter(frame => frame.name.includes('Extension'));
-
-	//clear the draggable frames
-	card.frames = [];
-	document.querySelector('#frame-list').innerHTML = null;
+function autoM15EighthUBFrame(target, colors, mana_cost, type_line, power) {
+	var frames = target.frames.filter(frame => frame.name.includes('Extension'));
 
 	var properties = cardFrameProperties(colors, mana_cost, type_line, power);
 	var style = 'regular';
@@ -1307,21 +1254,14 @@ async function autoM15EighthUBFrame(colors, mana_cost, type_line, power) {
 	frames.push(makeM15EighthUBFrameByLetter(properties.frame, 'Frame', false, style));
 	frames.push(makeM15EighthUBFrameByLetter(properties.frame, 'Border', false, style));
 
-	if (card.text.pt && type_line.includes('Vehicle') && !card.text.pt.text.includes('fff')) {
-		card.text.pt.text = '{fontcolor#fff}' + card.text.pt.text;
+	if (target.text.pt && type_line.includes('Vehicle') && !target.text.pt.text.includes('fff')) {
+		target.text.pt.text = '{fontcolor#fff}' + target.text.pt.text;
 	}
 
-	card.frames = frames;
-	card.frames.reverse();
-	await card.frames.forEach(item => addFrame([], item));
-	card.frames.reverse();
+	return frames;
 }
-async function autoBorderlessFrame(colors, mana_cost, type_line, power) {
-	var frames = card.frames.filter(frame => frame.name.includes('Extension'));
-
-	//clear the draggable frames
-	card.frames = [];
-	document.querySelector('#frame-list').innerHTML = null;
+function autoBorderlessFrame(target, colors, mana_cost, type_line, power) {
+	var frames = target.frames.filter(frame => frame.name.includes('Extension'));
 
 	var properties = cardFrameProperties(colors, mana_cost, type_line, power, 'Borderless');
 	var style = 'regular';
@@ -1357,21 +1297,14 @@ async function autoBorderlessFrame(colors, mana_cost, type_line, power) {
 	frames.push(makeBorderlessFrameByLetter(properties.rules, 'Rules', false));
 	frames.push(makeBorderlessFrameByLetter(properties.frame, 'Border', false));
 
-	// if (card.text.pt && type_line.includes('Vehicle') && !card.text.pt.text.includes('fff')) {
-	// 	card.text.pt.text = '{fontcolor#fff}' + card.text.pt.text;
+	// if (target.text.pt && type_line.includes('Vehicle') && !target.text.pt.text.includes('fff')) {
+	// 	target.text.pt.text = '{fontcolor#fff}' + target.text.pt.text;
 	// }
 
-	card.frames = frames;
-	card.frames.reverse();
-	await card.frames.forEach(item => addFrame([], item));
-	card.frames.reverse();
+	return frames;
 }
-async function auto8thEditionFrame(colors, mana_cost, type_line, power, colorshifted = false) {
-	var frames = card.frames.filter(frame => frame.name.includes('Extension'));
-
-	//clear the draggable frames
-	card.frames = [];
-	document.querySelector('#frame-list').innerHTML = null;
+function auto8thEditionFrame(target, colors, mana_cost, type_line, power, colorshifted = false) {
+	var frames = target.frames.filter(frame => frame.name.includes('Extension'));
 
 	var properties = cardFrameProperties(colors, mana_cost, type_line, power);
 
@@ -1395,17 +1328,10 @@ async function auto8thEditionFrame(colors, mana_cost, type_line, power, colorshi
 	frames.push(make8thEditionFrameByLetter(properties.frame, 'Frame', false, colorshifted));
 	frames.push(make8thEditionFrameByLetter(properties.frame, 'Border', false, colorshifted));
 
-	card.frames = frames;
-	card.frames.reverse();
-	await card.frames.forEach(item => addFrame([], item));
-	card.frames.reverse();
+	return frames;
 }
-async function autoExtendedArtFrame(colors, mana_cost, type_line, power, short) {
-	var frames = card.frames.filter(frame => frame.name.includes('Extension'));
-
-	//clear the draggable frames
-	card.frames = [];
-	document.querySelector('#frame-list').innerHTML = null;
+function autoExtendedArtFrame(target, colors, mana_cost, type_line, power, short) {
+	var frames = target.frames.filter(frame => frame.name.includes('Extension'));
 
 	var properties = cardFrameProperties(colors, mana_cost, type_line, power);
 	var style = 'regular';
@@ -1453,21 +1379,14 @@ async function autoExtendedArtFrame(colors, mana_cost, type_line, power, short) 
 	frames.push(makeExtendedArtFrameByLetter(properties.frame, 'Frame', false, style, short));
 	frames.push(makeExtendedArtFrameByLetter(properties.frame, 'Border', false, style, short));
 
-	if (card.text.pt && type_line.includes('Vehicle') && !card.text.pt.text.includes('fff')) {
-		card.text.pt.text = '{fontcolor#fff}' + card.text.pt.text;
+	if (target.text.pt && type_line.includes('Vehicle') && !target.text.pt.text.includes('fff')) {
+		target.text.pt.text = '{fontcolor#fff}' + target.text.pt.text;
 	}
 
-	card.frames = frames;
-	card.frames.reverse();
-	await card.frames.forEach(item => addFrame([], item));
-	card.frames.reverse();
+	return frames;
 }
-async function autoEtchedFrame(colors, mana_cost, type_line, power) {
-	var frames = card.frames.filter(frame => frame.name.includes('Extension'));
-
-	//clear the draggable frames
-	card.frames = [];
-	document.querySelector('#frame-list').innerHTML = null;
+function autoEtchedFrame(target, colors, mana_cost, type_line, power) {
+	var frames = target.frames.filter(frame => frame.name.includes('Extension'));
 
 	var properties = cardFrameProperties(colors, mana_cost, type_line, power, 'Etched');
 	var style = 'regular';
@@ -1508,17 +1427,10 @@ async function autoEtchedFrame(colors, mana_cost, type_line, power) {
 	frames.push(makeEtchedFrameByLetter(properties.frame, 'Frame', false, style));
 	frames.push(makeEtchedFrameByLetter(properties.frame, 'Border', false));
 
-	card.frames = frames;
-	card.frames.reverse();
-	await card.frames.forEach(item => addFrame([], item));
-	card.frames.reverse();
+	return frames;
 }
-async function autoPhyrexianFrame(colors, mana_cost, type_line, power) {
-	var frames = card.frames.filter(frame => frame.name.includes('Extension'));
-
-	//clear the draggable frames
-	card.frames = [];
-	document.querySelector('#frame-list').innerHTML = null;
+function autoPhyrexianFrame(target, colors, mana_cost, type_line, power) {
+	var frames = target.frames.filter(frame => frame.name.includes('Extension'));
 
 	var properties = cardFrameProperties(colors, mana_cost, type_line, power, 'Phyrexian');
 
@@ -1549,17 +1461,10 @@ async function autoPhyrexianFrame(colors, mana_cost, type_line, power) {
 	frames.push(makePhyrexianFrameByLetter(properties.frame, 'Frame', false));
 	frames.push(makePhyrexianFrameByLetter(properties.frame, 'Border', false));
 
-	card.frames = frames;
-	card.frames.reverse();
-	await card.frames.forEach(item => addFrame([], item));
-	card.frames.reverse();
+	return frames;
 }
-async function autoSeventhEditionFrame(colors, mana_cost, type_line, power) {
-	var frames = card.frames.filter(frame => frame.name.includes('Extension') || frame.name.includes('DCI Star'));
-
-	//clear the draggable frames
-	card.frames = [];
-	document.querySelector('#frame-list').innerHTML = null;
+function autoSeventhEditionFrame(target, colors, mana_cost, type_line, power) {
+	var frames = target.frames.filter(frame => frame.name.includes('Extension') || frame.name.includes('DCI Star'));
 
 	var properties = cardFrameProperties(colors, mana_cost, type_line, power, 'Seventh');
 
@@ -1573,10 +1478,41 @@ async function autoSeventhEditionFrame(colors, mana_cost, type_line, power) {
 	frames.push(makeSeventhEditionFrameByLetter(properties.pinline, 'Textbox Pinline', false));
 	frames.push(makeSeventhEditionFrameByLetter(properties.frame, 'Border', false));
 
-	card.frames = frames;
-	card.frames.reverse();
-	await card.frames.forEach(item => addFrame([], item));
-	card.frames.reverse();
+	return frames;
+}
+function autoNicknameFrame(target, colors, mana_cost, type_line, power) {
+	var frames = target.frames.filter(frame => frame.name.includes('Extension'));
+	const {pinline, pinlineRight, pt} = cardFrameProperties(colors, mana_cost, type_line, power);
+	const names = {W:'White', U:'Blue', B:'Black', R:'Red', G:'Green', M:'Multicolored', A:'Artifact', L:'Land', C:'Colorless'};
+	const folder = '/img/frames/m15/nickname/';
+	const layer = (letter, part, bounds, ...masks) => {
+		letter = letter == 'V' ? 'A' : letter[0]; //there are no vehicle or colored land images
+		const layer = {name:names[letter] + ' ' + (part == 'PT' ? 'Power/Toughness' : part), src:folder + 'm15Nickname' + part + letter + '.png', masks:masks};
+		return bounds ? {...layer, bounds:bounds} : layer;
+	};
+	const rightHalf = {src:'/img/frames/maskRightHalf.png', name:'Right Half'};
+	const title = type_line.includes('Legendary') ? {
+		part: 'Crown',
+		bounds: {x:0.024, y:0.0172, width:0.952, height:0.1286},
+		outline: {src:folder + 'm15MaskNicknameLegendCrownStrokeless.png', name:'Strokeless Crown'}
+	} : {
+		part: 'Title',
+		bounds: {x:0.0494, y:0.0405, width:0.9014, height:0.1053},
+		outline: {src:folder + 'm15MaskNicknameTitleStrokeless.png', name:'Strokeless Title'}
+	};
+	if (pt) {
+		frames.push(layer(pt, 'PT', {x:0.7573, y:0.8848, width:0.188, height:0.0733}));
+	}
+	//the boxes are translucent, so a second color can only cover the outlines
+	if (pinlineRight) {
+		frames.push(layer(pinlineRight, title.part, title.bounds, title.outline, rightHalf));
+	}
+	frames.push(layer(pinline, title.part, title.bounds));
+	if (pinlineRight) {
+		frames.push(layer(pinlineRight, 'Frame', null, {src:'/img/frames/m15/regular/m15MaskPinlineSuper.png', name:'Pinline'}, rightHalf));
+	}
+	frames.push(layer(pinline, 'Frame', null));
+	return frames;
 }
 function makeM15FrameByLetter(letter, mask = false, maskToRightHalf = false, style = 'regular') {
 	letter = letter.toUpperCase();
@@ -1992,7 +1928,7 @@ function makeM15EighthFrameByLetter(letter, mask = false, maskToRightHalf = fals
 
 	return frame;
 }
-function makeM15EighthUBFrameByLetter(letter, mask = false, maskToRightHalf = false) {
+function makeM15EighthUBFrameByLetter(letter, mask = false, maskToRightHalf = false, style = 'regular') {
 	letter = letter.toUpperCase();
 	var frameNames = {
 		'W': 'White',

@@ -52,9 +52,10 @@ class CardError(Exception):
 
 
 class CardExists(Exception):
-    def __init__(self, name, suggestion):
+    def __init__(self, name, suggestion, deck=None):
         super().__init__(name)
         self.name = name
+        self.deck = deck
         self.suggestion = suggestion
 
 
@@ -216,6 +217,11 @@ class CardStore:
                 raise CardError('There is already a saved card named "%s", so a deck can\'t have that name.' % card)
         return os.path.join(self.folder, deck)
 
+    def _real_deck(self, folder):
+        """The deck's name as names() spells it, because typing it in another case also finds it on some systems."""
+        deck = os.path.basename(folder)
+        return next((other for other in self.decks() if other.casefold() == deck.casefold()), deck)
+
     def save(self, name, card, overwrite=False, deck=None):
         """Returns the name that the card was saved under (without its deck)."""
         if not isinstance(card, dict):
@@ -238,7 +244,7 @@ class CardStore:
                     number = 1
                     while ("%s (%d)" % (name, number)).casefold() in existing:
                         number += 1
-                    raise CardExists(name, "%s (%d)" % (name, number))
+                    raise CardExists(name, "%s (%d)" % (name, number), deck and self._real_deck(folder))
             path = os.path.join(folder, name)
             os.makedirs(path, exist_ok=True)
             self._write(path, card)

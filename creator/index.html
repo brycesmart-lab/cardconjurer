@@ -681,6 +681,10 @@
 							<input id='deck-import-name' class='input margin-bottom' type='text' list='deck-import-decks' placeholder='Enter Deck Name'>
 							<datalist id='deck-import-decks'></datalist>
 							<textarea id='deck-import-list' class='input margin-bottom' placeholder='1 Sol Ring&#10;4 Lightning Bolt'></textarea>
+							<label class='checkbox-container input margin-bottom'>Also color the frames of cards that are already in this deck
+								<input id='deck-import-recolor' type='checkbox'>
+								<span class='checkmark'></span>
+							</label>
 							<button id='deck-import-button' class='input margin-bottom' onclick='importDeck();'>Import Deck</button>
 							<h5 id='deck-import-status' class='padding input-description' aria-live='polite'>Basic lands are skipped, and so are cards that are already saved in this deck.</h5>
 						</div>
@@ -752,6 +756,7 @@
 							<option value="Etched">Etched</option>
 							<option value="Borderless">Borderless (Alt)</option>
 							<option value="Praetors">Phyrexian</option>
+							<option value="M15Nickname">Nickname ("Godzilla")</option>
 							<option value="8th">8th Edition</option>
 							<option value="Seventh">Seventh Edition</option>
 

@@ -99,10 +99,10 @@ Start Card Conjurer with `launcher.exe` (Windows) or `python3 launcher.py` (any 
 
 ### Importing a deck
 
-Paste a decklist into the Import/Save tab to save a card for everything in it, with the name, mana cost, type, rules text, power/toughness, and loyalty filled in from Scryfall. Nicknames and flavor text are left out. The cards start with your default frame, and planeswalkers with the standard planeswalker frame version.
+Paste a decklist into the Import/Save tab to save a card for everything in it, with the name, mana cost, type, rules text, power/toughness, and loyalty filled in from Scryfall. Nicknames and flavor text are left out. Each card gets the version of your default frame that suits its colors and type, as long as that frame is one of the options under "Automatically update frame". Planeswalkers use the standard planeswalker frame.
 
 * Each deck has its own folder in `Saved Cards`, so the same card can have different art in different decks. A card that you load from a deck is saved back to that deck.
-* Basic lands are skipped. So are cards that the deck already has, so importing an updated list only adds what's new.
+* Basic lands are skipped. So are cards that the deck already has, so importing an updated list only adds what's new. To color the frames of a deck that you imported earlier, import it again with "Also color the frames" checked. Cards whose frame images you changed are left alone.
 * Each side of a double-faced card, and each half of a split or adventure card, is saved as its own card.
 
 This needs the launcher. For developers: it's in `js/deckImport.js`.

@@ -76,7 +76,7 @@ class Handler(SimpleHTTPRequestHandler):
                 return
             status, result = self.run_api(body)
         except CardExists as conflict:
-            status, result = 409, {"name": conflict.name, "suggestion": conflict.suggestion}
+            status, result = 409, {"name": conflict.name, "suggestion": conflict.suggestion, "deck": conflict.deck}
         except CardError as error:
             status, result = 400, {"error": str(error)}
         except ValueError:

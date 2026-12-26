@@ -45,7 +45,7 @@ window.CardStorage = window.CardStorage || (function() {
 			if (overwrite) {options.set('overwrite', 1);}
 			if (deck) {options.set('deck', deck);}
 			const result = await request('PUT', 'cards/' + encodeURIComponent(name) + '?' + options, JSON.stringify(card));
-			return result.suggestion ? {conflict:result.name, suggestion:result.suggestion} : result;
+			return result.suggestion ? {conflict:result.name, suggestion:result.suggestion, deck:result.deck} : result;
 		},
 		remove(name) {
 			return request('DELETE', 'cards/' + encodeURIComponent(name));

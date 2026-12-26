@@ -100,6 +100,10 @@ window.DeckImport = window.DeckImport || (function() {
 		return card;
 	}
 
+	//Other packs keep the images of the default frame
+	function canColor(card) {
+		return Boolean(autoFrameStyles[card.framePack] && card.text.mana && card.text.type);
+	}
 	function isPlaneswalker(face) {
 		return /\bPlaneswalker\b/.test(face.type_line || '');
 	}
@@ -113,12 +117,53 @@ window.DeckImport = window.DeckImport || (function() {
 		//versionPlaneswalker.js works out the rest when the card is opened
 		card.planeswalker = {abilities:[0, 1, 2, 3].map(index => abilities[index]?.cost || ''), abilityAdjust:[0, 0, 0, 0], count:abilities.length, x:0.1167, width:0.8094};
 	}
-	function makeCard(face, templates) {
+	//The standard planeswalker frame images, topmost first
+	function planeswalkerLayers(colors, manaCost) {
+		const names = {W:'White', U:'Blue', B:'Black', R:'Red', G:'Green', M:'Multicolored', A:'Artifact'};
+		const folder = '/img/frames/planeswalker/regular/planeswalker';
+		const rightHalf = {src:'/img/frames/maskRightHalf.png', name:'Right Half'};
+		const pinline = {src:folder + 'MaskPinline.png', name:'Pinline'};
+		const layer = (letter, ...masks) => ({name:names[letter] + ' Frame', src:folder + 'Frame' + letter + '.png', masks:masks});
+		//puts pairs of colors in their usual order
+		const {pinline:left, pinlineRight:right} = cardFrameProperties(colors, manaCost, 'Planeswalker', '');
+		if (!right) {return [layer(left)];}
+		return [layer(right, pinline, rightHalf), layer(left, pinline), layer('M')];
+	}
+	//The colors of a card that has a mana cost (or is a land) come from its text, like in the Card Creator.
+	//The back of a double-faced card has neither, but Scryfall knows its colors
+	function colorsOf(target, face, card) {
+		if (target.text.mana?.text || /\bLand\b/.test(face.type_line || '')) {return autoFrameColors(target);}
+		return face.colors || card.colors || [];
+	}
+
+	function makeCard(face, original, templates) {
 		const card = structuredClone(isPlaneswalker(face) ? templates.planeswalker : templates.standard);
 		Object.values(card.text).forEach(item => item.fontSize = 0);
 		fillCardText(card, face, false);
 		if (isPlaneswalker(face)) {fillPlaneswalker(card, face);}
+		colorFrames(card, face, original);
 		return card;
+	}
+	//Returns false if there are no automatic colors for the card's frame
+	function colorFrames(card, face, original) {
+		if (card.version == 'planeswalkerRegular') {
+			card.frames = planeswalkerLayers(colorsOf(card, face, original), card.text.mana.text);
+		} else if (canColor(card)) {
+			card.frames = autoFrameLayers(card.framePack, card, colorsOf(card, face, original));
+		} else {
+			return false;
+		}
+		return true;
+	}
+	//Colors a card that was saved earlier, unless its frame images were changed since it was imported. Nothing else is touched
+	async function recolor(name, deck, face, original, defaultFrames) {
+		const {card, missing} = await CardStorage.folder.load(deck + '/' + name);
+		const summary = frames => JSON.stringify(frames.map(frame => [frame.src, frame.masks.map(mask => mask.src)]));
+		const isUntouched = !card.frames.length || summary(card.frames) == summary(defaultFrames);
+		//saving a card without its missing images would make it forget about them
+		if (missing.length || !isUntouched || !colorFrames(card, face, original)) {return false;}
+		await CardStorage.folder.save(name, card, true, deck);
+		return true;
 	}
 
 	//Cards that are saved with all of their text, but would usually have a special frame
@@ -126,8 +171,8 @@ window.DeckImport = window.DeckImport || (function() {
 		return ['split', 'adventure', 'flip', 'leveler', 'prepare'].includes(card.layout) || /\b(Saga|Class|Battle)\b/.test(face.type_line || '');
 	}
 
-	//Returns {saved, existing, basics, notFound, special}, which are all lists of names
-	async function run(deck, list, progress) {
+	//Returns {saved, recolored, existing, basics, notFound, special}, which are all lists of names, and whether the default frame has automatic colors
+	async function run(deck, list, progress, recolorExisting = false) {
 		const names = parse(list);
 		if (!names.length) {throw new Error('Please paste a decklist first, with one card on each line.');}
 		if (!newCardTemplate) {throw new Error('Your default frame is still loading. Please try again in a moment.');}
@@ -142,9 +187,10 @@ window.DeckImport = window.DeckImport || (function() {
 		await Promise.all(Object.values(templates).map(CardStorage.embedImages));
 
 		const {cards, notFound} = await lookUp(names, progress);
-		const report = {saved:[], existing:[], basics:[], notFound:notFound, special:[]};
+		const report = {saved:[], recolored:[], existing:[], basics:[], notFound:notFound, special:[], colored:canColor(templates.standard)};
 		const faces = [];
-		cards.forEach(card => {
+		//a list can name both sides of the same card
+		cards.filter((card, index) => cards.findIndex(other => other.id == card.id) == index).forEach(card => {
 			if (/^Basic\b/.test(card.type_line || '')) {
 				report.basics.push(card.name);
 			} else {
@@ -153,10 +199,11 @@ window.DeckImport = window.DeckImport || (function() {
 		});
 		try {
 			for (const {card, face} of faces) {
-				progress(`Saving cards (${report.saved.length + report.existing.length} of ${faces.length})...`);
-				const result = await CardStorage.folder.save(face.name, makeCard(face, templates), false, deck);
+				progress(`Saving cards (${report.saved.length + report.recolored.length + report.existing.length} of ${faces.length})...`);
+				const result = await CardStorage.folder.save(face.name, makeCard(face, card, templates), false, deck);
 				if (result.conflict) {
-					report.existing.push(face.name);
+					const recolored = recolorExisting && await recolor(result.conflict, result.deck || deck, face, card, templates.standard.frames);
+					(recolored ? report.recolored : report.existing).push(face.name);
 				} else {
 					report.saved.push(face.name);
 					if (needsSpecialFrame(card, face)) {report.special.push(face.name);}
@@ -182,11 +229,13 @@ async function importDeck() {
 	}
 	button.disabled = true;
 	try {
-		const report = await DeckImport.run(deck, document.querySelector('#deck-import-list').value, message => status.textContent = message);
+		const report = await DeckImport.run(deck, document.querySelector('#deck-import-list').value, message => status.textContent = message, document.querySelector('#deck-import-recolor').checked);
 		const count = list => list.length + (list.length == 1 ? ' card' : ' cards');
 		const lines = [`Saved ${count(report.saved)} in "${deck}". You can open them from "Load a saved card" below.`];
 		if (report.notFound.length) {lines.push(`Not found, so please check the spelling: ${report.notFound.join('; ')}`);}
+		if (report.recolored.length) {lines.push(`Colored the frames of ${count(report.recolored)} that you already had. If one of them is open, load it again before saving it.`);}
 		if (report.existing.length) {lines.push(`Already in this deck, so left unchanged: ${report.existing.join('; ')}`);}
+		if (!report.colored) {lines.push('Your default frame doesn\'t support automatic colors, so these cards use it as it is. The frames listed under "Automatically update frame" do.');}
 		if (report.special.length) {lines.push(`Saved on a standard frame, but usually have a special one: ${report.special.join('; ')}`);}
 		if (report.basics.length) {lines.push(`Basic lands skipped: ${report.basics.join('; ')}`);}
 		status.replaceChildren(...lines.map(line => {
