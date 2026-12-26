@@ -103,6 +103,17 @@ Cards are saved in your browser (up to about 5MB in total) if you run the site a
 
 For developers: `card_store.py` reads and writes the files, `launcher.py` makes them available to the site, and `js/cardStorage.js` is the browser's side. After changing either Python file, rebuild the launcher with `pip install pyinstaller` and `python -m PyInstaller launcher.spec`, then copy it here from the `dist` folder. PyInstaller can only build for the system it runs on.
 
+## Print & Publish
+
+Open **Print & Publish** from the navigation menu to prepare a whole folder of finished card images at once:
+
+* **Physical Printing** adds a black bleed edge (1/8 inch by default) to each card. The results go in a new `_bleed` folder.
+* **Digital Publishing** creates a square thumbnail of each card (800 x 800 by default). The results go in a new `_thumbs` folder.
+
+Both folders are created inside of the one you choose, and your original images aren't changed. Preparing the same folder again replaces the earlier results. An existing bleed edge is detected from the image's proportions: print files won't get a second one, and thumbnails have it trimmed off.
+
+This page needs Microsoft Edge, Google Chrome, or another browser that can save to folders. For developers: it's all in `js/prepPage.js`.
+
 ## Using Local Images
 
 If your cards are saved in your browser and have a lot of custom images, you might hit its data limit (about 5MB).

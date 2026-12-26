@@ -17,7 +17,9 @@ window.Settings = window.Settings || (function() {
 		//marginPack is an optional pack of print margins to add on top
 		'defaults.frame': {default:{group:'Standard-3', pack:'M15Regular-1', marginPack:null, layers:[]}},
 		//{rarity key: {code or src, x, y, zoom}}. A missing x, y or zoom is fitted to the frame. See setSymbols.js
-		'defaults.setSymbols': {default:{}}
+		'defaults.setSymbols': {default:{}},
+		//the choices on the Print & Publish page. bleed is in inches, size and radius are in pixels. See prepPage.js
+		'prep.options': {default:{print:true, bleed:0.125, thumbs:true, size:800, radius:64}}
 	};
 
 	function read() {

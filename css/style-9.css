@@ -1008,6 +1008,45 @@ textarea.input {
 .settings-warning {
 	color: var(--color-selected);
 }
+/*Print & Publish Page only*/
+.prep-outputs {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	grid-gap: 0.5rem;
+}
+@media only screen and (min-width: 750px) {
+	.prep-outputs {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+	.prep-outputs > div {
+		display: flex;
+		flex-direction: column;
+	}
+	.prep-preview {
+		margin-top: auto; /*lines up the previews*/
+	}
+}
+.prep-preview {
+	height: 28rem;
+	padding: 1rem;
+}
+.prep-preview > canvas {
+	max-height: 26rem;
+}
+.prep-progress {
+	height: 0.5rem;
+	background: var(--input-background);
+}
+.prep-progress > div {
+	width: 0;
+	height: 100%;
+	background: var(--color-selected);
+	transition: width 0.2s;
+}
+.prep-results {
+	max-height: 20rem;
+	overflow-y: auto;
+}
 /*supporters*/
 .supporters {
 	display: grid;
